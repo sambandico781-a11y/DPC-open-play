@@ -17,6 +17,13 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    /* Subtle pickleball court grid inside live scoreboards */
+    .court-scoreboard-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
     /* Clean borderless player slot dropdowns on courts */
     .court-slot-select {
       appearance: none;
@@ -27,7 +34,7 @@
       background: transparent !important;
       box-shadow: none !important;
       padding-right: 1.1rem;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23e2e8f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.1rem center;
       background-size: 0.85rem;
@@ -35,11 +42,11 @@
     }
     .court-slot-select:hover,
     .court-slot-select:focus {
-      color: #0A6CFF;
+      color: #ffffff;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="min-h-screen antialiased pb-24 md:pb-8">
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 bg-[#0F2544] text-white border-b border-blue-900/60 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -101,10 +108,10 @@
             <option value="casual" selected>Casual</option>
             <option value="dupr_only">DUPR</option>
           </select>
-          <button id="newOpenPlayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shrink-0 transition" title="Create a new Open Play tab">
+          <button id="newOpenPlayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0A6CFF] hover:bg-blue-500 text-white text-xs font-extrabold shrink-0 transition" title="Create a new Open Play tab">
             + Open Play
           </button>
-          <button id="renameOpenPlayBtn" type="button" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-blue-100 text-xs font-bold shrink-0 transition" title="Rename current Open Play tab">
+          <button id="renameOpenPlayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-blue-100 text-xs font-bold shrink-0 transition" title="Rename current Open Play tab">
             Rename
           </button>
         </div>
@@ -164,8 +171,8 @@
 
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
-    <!-- Workspace Tab Navigation -->
-    <nav id="workspaceTabs" aria-label="Workspace tabs" class="bg-white rounded-2xl border border-blue-100 p-1.5 shadow-sm flex flex-wrap items-center gap-1.5">
+    <!-- Workspace Tab Navigation (Desktop / Tablet) -->
+    <nav id="workspaceTabs" aria-label="Workspace tabs" class="hidden md:flex bg-white rounded-2xl border border-blue-100 p-1.5 shadow-sm flex-wrap items-center gap-1.5">
       <button type="button" data-tab="courts" class="workspace-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0F2544] text-white shadow-xs transition">
         Courts &amp; Queue
       </button>
@@ -207,30 +214,39 @@
         <section data-tab-card="courts" class="bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              <h2 id="courtsSectionTitle" class="text-base sm:text-lg font-extrabold text-[#0F2544]">
-                Casual Live Courts
-              </h2>
-              <span id="courtsModeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#0A6CFF] border border-blue-200">
-                NO DUPR
-              </span>
-              <span id="poolStatusBadge" class="text-xs font-semibold text-slate-500">
-                0 checked-in · 0 waiting
-              </span>
+              <div class="w-9 h-9 rounded-xl bg-[#F3F8FF] border border-blue-200 text-[#0A6CFF] flex items-center justify-center font-extrabold text-xs">
+                ▦
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="courtsSectionTitle" class="text-base sm:text-lg font-extrabold text-[#0F2544]">
+                    Casual Live Courts
+                  </h2>
+                  <span id="courtsModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-[#0A6CFF] border border-blue-200">
+                    NO DUPR
+                  </span>
+                </div>
+                <p id="poolStatusBadge" class="text-xs font-semibold text-slate-500">
+                  0 checked-in · 0 waiting
+                </p>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               <button id="rotatePoolBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#F3F8FF] hover:bg-blue-100 text-[#0F2544] border border-blue-200 text-xs font-bold transition">
-                ↻ Rotate Pool
+                ↻ Rotate
               </button>
-              <button id="addCourtBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#0A6CFF] hover:bg-blue-600 text-white text-xs font-bold transition">
+              <button id="addCourtBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#0F2544] hover:bg-blue-900 text-white text-xs font-extrabold transition shadow-xs">
                 + Add Court
               </button>
-              <button id="endSessionBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#0F2544] hover:bg-blue-900 text-white text-xs font-bold transition">
+              <button id="endSessionBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                 End Session
               </button>
             </div>
           </div>
+
+          <!-- Court Filter Pills (reference-inspired) -->
+          <div id="courtFilterPills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
           <div id="courtsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
@@ -358,6 +374,28 @@
     </div>
   </main>
 
+  <!-- Mobile Bottom Navigation Bar (reference-inspired) -->
+  <nav id="mobileBottomNav" aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-blue-100 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-4 px-1 py-1.5">
+      <button type="button" data-mobile-tab="courts" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-extrabold text-[#0F2544] bg-[#F3F8FF]">
+        <span class="text-sm leading-none mb-0.5">▦</span>
+        <span>Courts</span>
+      </button>
+      <button type="button" data-mobile-tab="roster" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+        <span class="text-sm leading-none mb-0.5">👥</span>
+        <span>Roster</span>
+      </button>
+      <button type="button" data-mobile-tab="directory" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+        <span class="text-sm leading-none mb-0.5">🏆</span>
+        <span>Rankings</span>
+      </button>
+      <button type="button" data-mobile-tab="scores" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+        <span class="text-sm leading-none mb-0.5">🕒</span>
+        <span>History</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- End Session Modal -->
   <div id="endSessionModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-blue-100 shadow-2xl max-w-2xl w-full p-5 space-y-4">
@@ -447,6 +485,42 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Top 3 Rankings Podium Modal (shown on End Session) -->
+  <div id="topThreePodiumModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-blue-100 shadow-2xl max-w-xl w-full overflow-hidden">
+      <div class="bg-gradient-to-br from-[#0F2544] via-[#0A6CFF] to-[#1D4ED8] text-white px-5 pt-5 pb-6 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold uppercase tracking-wider">
+              Session Recap
+            </span>
+            <h3 id="podiumSessionTitle" class="text-lg sm:text-xl font-black tracking-tight mt-1">
+              Top 3 Players
+            </h3>
+            <p id="podiumSessionSubtitle" class="text-xs text-blue-100">
+              Final standings based on wins, win %, and point differential.
+            </p>
+          </div>
+          <button id="closeTopThreeModalBtn" type="button" class="text-white/80 hover:text-white font-bold text-lg leading-none px-1">
+            ✕
+          </button>
+        </div>
+
+        <!-- Reference-inspired 2 - 1 - 3 Podium -->
+        <div id="topThreePodiumGrid" class="grid grid-cols-3 items-end gap-2 sm:gap-3 pt-4"></div>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-white flex flex-wrap items-center justify-between gap-2">
+        <button id="backToSessionBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          Back to Session
+        </button>
+        <button id="proceedToEndSessionModalBtn" type="button" class="px-4 py-2 rounded-xl bg-[#0F2544] hover:bg-blue-900 text-white text-xs font-extrabold shadow-xs">
+          Continue to Export &amp; Clear →
+        </button>
+      </div>
     </div>
   </div>
 
@@ -602,6 +676,7 @@
     let pendingMatchResult = null;
     let editingMatchId = null;
     let activeTab = 'courts';
+    let courtFilter = 'all';
 
     function openRenameOpenPlayModal() {
       const op = getActiveOpenPlay();
@@ -647,6 +722,15 @@
           (isCurrent
             ? 'font-extrabold bg-[#0F2544] text-white shadow-xs'
             : 'font-bold text-slate-600 hover:bg-[#F3F8FF] hover:text-[#0F2544]');
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.mobileTab === activeTab;
+        btn.className =
+          'mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] transition ' +
+          (isCurrent
+            ? 'font-extrabold text-[#0F2544] bg-[#F3F8FF]'
+            : 'font-semibold text-slate-500 hover:text-[#0F2544]');
       });
 
       const courtsCol = document.getElementById('tabPanelCourts');
@@ -744,6 +828,86 @@
 
     function pairKey(a, b) {
       return [a, b].sort().join('::');
+    }
+
+    function parseBulkParticipants(rawText) {
+      const lines = String(rawText || '')
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      const entries = [];
+      lines.forEach((line) => {
+        const lower = line.toLowerCase();
+        if (lower.startsWith('name,') || lower === 'name') return;
+
+        const parts = line.split(/[,\t|;]+/).map((p) => p.trim());
+        const name = parts[0] || '';
+        if (!name) return;
+
+        const parsedRating = Number(parts[1]);
+        const rating = Number.isFinite(parsedRating) && parsedRating > 0
+          ? Math.min(6.0, Math.max(1.0, parsedRating))
+          : 3.5;
+
+        entries.push({
+          name,
+          rating,
+          duprId: parts[2] || '',
+          email: parts[3] || ''
+        });
+      });
+
+      return entries;
+    }
+
+    function buildSessionNoteText(mode = appState.activeMode) {
+      const op = getActiveOpenPlay();
+      const state = getState(mode);
+      const modeLabel = mode === 'dupr_only' ? 'DUPR Only' : 'Casual (No DUPR)';
+      const lines = [
+        `Dipolog Pickleball Club — Session Note`,
+        `Open Play: ${op.title} (${modeLabel})`,
+        `Generated: ${new Date().toLocaleString()}`,
+        `Players: ${state.players.length} | Matches: ${state.matchHistory.length}`,
+        ``
+      ];
+
+      lines.push(`--- Rankings ---`);
+      const ranked = getRankedPlayers(state);
+      if (!ranked.length) {
+        lines.push(`No players recorded.`);
+      } else {
+        ranked.forEach((p, idx) => {
+          const diff = (Number(p.pointsFor) || 0) - (Number(p.pointsAgainst) || 0);
+          lines.push(`${idx + 1}. ${p.name} — ${p.wins || 0}W-${p.losses || 0}L (${p.gamesPlayed || 0} GP, ${diff >= 0 ? '+' : ''}${diff} pts)`);
+        });
+      }
+
+      lines.push(``, `--- Matches ---`);
+      if (!state.matchHistory.length) {
+        lines.push(`No matches recorded.`);
+      } else {
+        [...state.matchHistory].reverse().forEach((m, idx) => {
+          lines.push(
+            `${idx + 1}. [${m.recordedAt}] ${m.courtName}: ${m.team1Names.join(' & ')} ${m.score1}–${m.score2} ${m.team2Names.join(' & ')} (Team ${m.winningTeam} Win, ${formatTimer(m.durationSec)})`
+          );
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function saveState() {
@@ -1472,87 +1636,160 @@
 
     function getRankedPlayers(state = getState()) {
       return [...(state.players || [])].sort((a, b) => {
-        const winsA = Number(a.wins) || 0;
-        const winsB = Number(b.wins) || 0;
-        if (winsB !== winsA) return winsB - winsA;
-
+        const winsDiff = (Number(b.wins) || 0) - (Number(a.wins) || 0);
+        if (winsDiff !== 0) return winsDiff;
         const gpA = Number(a.gamesPlayed) || 0;
         const gpB = Number(b.gamesPlayed) || 0;
-        const rateA = gpA > 0 ? winsA / gpA : 0;
-        const rateB = gpB > 0 ? winsB / gpB : 0;
-        if (rateB !== rateA) return rateB - rateA;
-
+        const wrA = gpA > 0 ? (Number(a.wins) || 0) / gpA : 0;
+        const wrB = gpB > 0 ? (Number(b.wins) || 0) / gpB : 0;
+        if (wrB !== wrA) return wrB - wrA;
         const diffA = (Number(a.pointsFor) || 0) - (Number(a.pointsAgainst) || 0);
         const diffB = (Number(b.pointsFor) || 0) - (Number(b.pointsAgainst) || 0);
         if (diffB !== diffA) return diffB - diffA;
-
         return String(a.name || '').localeCompare(String(b.name || ''));
       });
     }
 
-    function buildSessionNoteText(state = getState()) {
-      const modeLabel = appState.activeMode === 'dupr_only' ? 'DUPR Only' : 'Casual (No DUPR)';
-      const lines = [
-        'DIPOLOG PICKLEBALL CLUB — SESSION REPORT',
-        `Mode: ${modeLabel} | Rotation: ${state.rotation}`,
-        `Generated: ${new Date().toLocaleString()}`,
-        '========================================',
-        'MATCH HISTORY:',
-        ...(state.matchHistory.length
-          ? state.matchHistory.map(
-              (m, i) =>
-                `${i + 1}. [${m.recordedAt}] ${m.courtName}: (${m.team1Names.join(' & ')}) ${m.score1} - ${m.score2} (${m.team2Names.join(' & ')}) · Winner: Team ${m.winningTeam} · ${formatTimer(m.durationSec)}`
-            )
-          : ['No matches recorded yet.']),
-        '----------------------------------------',
-        'PLAYER GAMES PLAYED & RANKINGS:',
-        ...(state.players.length
-          ? getRankedPlayers(state).map((p, i) => {
-              const tag = p.duprId ? `DUPR ${p.duprId} (${Number(p.rating).toFixed(2)})` : `${Number(p.rating).toFixed(1)}★`;
-              const wins = Number(p.wins) || 0;
-              const losses = Number(p.losses) || 0;
-              const diff = (Number(p.pointsFor) || 0) - (Number(p.pointsAgainst) || 0);
-              const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
-              return `#${i + 1} ${p.name} [${tag}]: ${wins}W-${losses}L (${diffStr} diff, ${Number(p.gamesPlayed) || 0} GP)`;
-            })
-          : ['No players in roster.'])
-      ];
-      return lines.join('\n');
+    function getPlayerInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '—';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
-    function downloadTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
+    function renderTopThreePodiumModal() {
+      const modal = document.getElementById('topThreePodiumModal');
+      const grid = document.getElementById('topThreePodiumGrid');
+      if (!modal || !grid) return;
 
-    function parseBulkParticipants(rawText) {
-      const lines = String(rawText || '')
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      const results = [];
-      lines.forEach((line, idx) => {
-        const lower = line.toLowerCase();
-        if (idx === 0 && (lower.includes('name') && (lower.includes('rating') || lower.includes('dupr')))) {
-          return;
+      const op = getActiveOpenPlay();
+      const state = getState();
+      const ranked = getRankedPlayers(state);
+      const modeLabel = appState.activeMode === 'dupr_only' ? 'DUPR Only' : 'Casual';
+
+      document.getElementById('podiumSessionTitle').textContent = `Top 3 — ${op.title}`;
+      document.getElementById('podiumSessionSubtitle').textContent =
+        `${modeLabel} · ${state.matchHistory.length} matches played`;
+
+      const slots = [
+        {
+          rank: 2,
+          player: ranked[1] || null,
+          avatarRing: 'bg-indigo-500 text-white ring-4 ring-indigo-200/70',
+          badgeBg: 'bg-indigo-600 text-white',
+          pedestalClass: 'h-24 bg-gradient-to-b from-slate-100 to-slate-300 text-[#0F2544]',
+          wrapperClass: 'order-1'
+        },
+        {
+          rank: 1,
+          player: ranked[0] || null,
+          avatarRing: 'bg-amber-400 text-[#0F2544] ring-4 ring-amber-200/90 scale-105',
+          badgeBg: 'bg-amber-500 text-white',
+          pedestalClass: 'h-36 bg-gradient-to-b from-amber-300 to-amber-500 text-[#0F2544]',
+          wrapperClass: 'order-2'
+        },
+        {
+          rank: 3,
+          player: ranked[2] || null,
+          avatarRing: 'bg-sky-500 text-white ring-4 ring-sky-200/70',
+          badgeBg: 'bg-sky-700 text-white',
+          pedestalClass: 'h-20 bg-gradient-to-b from-blue-200 to-blue-400 text-[#0F2544]',
+          wrapperClass: 'order-3'
         }
-        const parts = line.split(/[,\t|]/).map((s) => s.trim());
-        const name = parts[0] || '';
-        if (!name) return;
-        const ratingNum = parseFloat(parts[1]);
-        const rating = Number.isFinite(ratingNum) ? Math.min(6.0, Math.max(1.0, ratingNum)) : 3.5;
-        const duprId = parts[2] || '';
-        const email = parts[3] || '';
-        results.push({ name, rating, duprId, email });
-      });
-      return results;
+      ];
+
+      grid.innerHTML = slots
+        .map((slot) => {
+          const p = slot.player;
+          const wins = p ? Number(p.wins) || 0 : 0;
+          const gp = p ? Number(p.gamesPlayed) || 0 : 0;
+          const wr = gp > 0 ? Math.round((wins / gp) * 100) : 0;
+          const initials = p ? getPlayerInitials(p.name) : '—';
+          const nameText = p ? escapeHtml(p.name) : 'No player';
+
+          return `
+            <div class="flex flex-col items-center text-center ${slot.wrapperClass}">
+              ${
+                slot.rank === 1
+                  ? `<div class="text-xl leading-none mb-1" aria-hidden="true">👑</div>`
+                  : `<div class="h-6"></div>`
+              }
+              <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center font-black text-base sm:text-lg shadow-lg ${slot.avatarRing}">
+                ${escapeHtml(initials)}
+                <span class="absolute -bottom-1.5 w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shadow ${slot.badgeBg}">
+                  ${slot.rank}
+                </span>
+              </div>
+              <div class="mt-2.5 text-xs sm:text-sm font-extrabold text-white truncate max-w-full px-1">
+                ${nameText}
+              </div>
+              <div class="text-[10px] sm:text-[11px] font-bold text-blue-100 tabular-nums mb-2">
+                ${p ? `${wins}W · ${wr}%` : '—'}
+              </div>
+              <div class="w-full rounded-t-2xl flex items-center justify-center font-black text-2xl sm:text-3xl shadow-inner ${slot.pedestalClass}">
+                ${slot.rank}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      modal.classList.remove('hidden');
+    }
+
+    function openEndSessionFlow() {
+      renderTopThreePodiumModal();
+    }
+
+    function openEndSessionExportModal() {
+      document.getElementById('topThreePodiumModal')?.classList.add('hidden');
+      document.getElementById('endSessionPreview').value = buildSessionNoteText();
+      endModal.classList.remove('hidden');
+    }
+
+    function renderCourtFilterPills(state) {
+      const pillsEl = document.getElementById('courtFilterPills');
+      if (!pillsEl) return;
+
+      const courts = state.courts || [];
+      if (courtFilter !== 'all' && !courts.some((c) => c.id === courtFilter)) {
+        courtFilter = 'all';
+      }
+
+      const allPill = `
+        <button type="button" onclick="setCourtFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition border ${
+          courtFilter === 'all'
+            ? 'bg-[#0F2544] text-white border-[#0F2544]'
+            : 'bg-white text-slate-700 border-blue-200 hover:bg-[#F3F8FF]'
+        }">
+          All ${courts.length}
+        </button>
+      `;
+
+      const courtPills = courts
+        .map((c) => {
+          const isSelected = courtFilter === c.id;
+          const statusLabel = c.running ? `${c.score1 ?? 0}–${c.score2 ?? 0}` : 'OPEN';
+          return `
+            <button type="button" onclick="setCourtFilter('${c.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition border ${
+              isSelected
+                ? 'bg-[#0A6CFF] text-white border-[#0A6CFF]'
+                : 'bg-white text-slate-700 border-blue-200 hover:bg-[#F3F8FF]'
+            }">
+              <span>${escapeHtml(c.name)}</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                isSelected
+                  ? 'bg-white/20 text-white'
+                  : c.running
+                    ? 'bg-blue-50 text-[#0A6CFF]'
+                    : 'bg-emerald-50 text-emerald-700'
+              }">${escapeHtml(statusLabel)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      pillsEl.innerHTML = allPill + courtPills;
     }
 
     function renderCourts() {
@@ -1565,10 +1802,17 @@
       document.getElementById('duprExtraInputs').classList.toggle('hidden', !isDupr);
 
       const assigned = getAssignedIds(state);
+      const activeCount = state.courts.filter((c) => c.running).length;
+      const openCount = Math.max(0, state.courts.length - activeCount);
       document.getElementById('poolStatusBadge').textContent =
-        `${state.players.length} checked-in · ${state.queue.length} waiting · ${assigned.size} on court`;
+        `${activeCount} active · ${openCount} open · ${state.players.length} checked-in · ${state.queue.length} waiting`;
 
-      grid.innerHTML = state.courts
+      renderCourtFilterPills(state);
+
+      const visibleCourts =
+        courtFilter === 'all' ? state.courts : state.courts.filter((c) => c.id === courtFilter);
+
+      grid.innerHTML = visibleCourts
         .map((court) => {
           const allFour = [...court.team1, ...court.team2].every(Boolean);
           const liveSec =
@@ -1583,82 +1827,110 @@
               .map((p) => {
                 const selected = p.id === pid ? 'selected' : '';
                 const label = isDupr
-                  ? `${p.name} (${Number(p.rating).toFixed(2)} · ${p.gamesPlayed || 0}GP)`
-                  : `${p.name} (${Number(p.rating).toFixed(1)}★ · ${p.gamesPlayed || 0}GP)`;
+                  ? `${p.name} (${Number(p.rating).toFixed(2)})`
+                  : `${p.name} (${Number(p.rating).toFixed(1)}★)`;
                 return `<option value="${p.id}" ${selected}>${escapeHtml(label)}</option>`;
               })
               .join('');
 
             return `
-              <div class="flex items-center justify-between gap-1.5 px-1 py-1">
-                <select onchange="assignPlayerToCourtSlot('${court.id}', '${team}', ${idx}, this.value)" class="court-slot-select flex-1 min-w-0 text-xs font-bold ${player ? 'text-[#0F2544]' : 'text-slate-400 font-medium'}">
-                  <option value="">— Empty Slot —</option>
+              <div class="flex items-center justify-between gap-1 py-0.5">
+                <select onchange="assignPlayerToCourtSlot('${court.id}', '${team}', ${idx}, this.value)" class="court-slot-select flex-1 min-w-0 text-sm font-extrabold ${player ? 'text-white' : 'text-white/65 font-semibold'}">
+                  <option value="" class="text-[#0F2544]">— Open slot —</option>
                   ${options}
                 </select>
                 ${
                   player
-                    ? `<button type="button" onclick="assignPlayerToCourtSlot('${court.id}', '${team}', ${idx}, '')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1 shrink-0" title="Remove from court">✕</button>`
+                    ? `<button type="button" onclick="assignPlayerToCourtSlot('${court.id}', '${team}', ${idx}, '')" class="text-white/65 hover:text-white text-xs font-bold px-1 shrink-0" title="Remove from court">✕</button>`
                     : ''
                 }
               </div>
             `;
           };
 
-          const canScore = court.running || court.elapsedSec > 0;
+          const s1 = Math.min(11, Math.max(0, Number(court.score1) || 0));
+          const s2 = Math.min(11, Math.max(0, Number(court.score2) || 0));
+          const canScore = court.running || court.elapsedSec > 0 || allFour;
 
           return `
-            <div class="rounded-2xl border ${court.running ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-blue-100'} bg-white p-4 space-y-3 shadow-xs overflow-hidden">
+            <div class="rounded-2xl border ${court.running ? 'border-[#0A6CFF] ring-2 ring-blue-100' : 'border-blue-100'} bg-[#F8FAFC] p-4 space-y-3 shadow-xs overflow-hidden">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full ${court.running ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}"></span>
+                  <span class="w-2.5 h-2.5 rounded-full ${court.running ? 'bg-emerald-500 animate-pulse' : 'bg-blue-400'}"></span>
                   <span class="text-sm font-extrabold text-[#0F2544]">${escapeHtml(court.name)}</span>
-                  <span data-court-timer="${court.id}" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-xs font-extrabold tabular-nums">
-                    ${formatTimer(liveSec)}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    court.running ? 'bg-blue-100 text-[#0A6CFF]' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  }">
+                    ${court.running ? 'Playing' : 'Open'}
                   </span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="toggleCourtPlay('${court.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                <div class="flex items-center gap-2">
+                  <span data-court-timer="${court.id}" class="text-xs font-extrabold text-slate-600 tabular-nums">
+                    ${formatTimer(liveSec)}
+                  </span>
+                  <button type="button" onclick="toggleCourtPlay('${court.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
                     court.running
                       ? 'bg-amber-500 hover:bg-amber-600 text-white'
                       : allFour
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                        : 'bg-slate-100 text-slate-400'
+                        ? 'bg-[#0A6CFF] hover:bg-blue-600 text-white'
+                        : 'bg-slate-200 text-slate-500'
                   }">
-                    ${court.running ? '⏸ Pause' : '▶ Play Match'}
+                    ${court.running ? '⏸ Pause' : '▶ Start'}
                   </button>
-                  <button type="button" onclick="removeCourt('${court.id}')" class="px-2 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Remove court">
+                  <button type="button" onclick="removeCourt('${court.id}')" class="text-xs font-bold text-rose-500 hover:text-rose-700 px-1" title="Remove court">
                     ✕
                   </button>
                 </div>
               </div>
 
-              <div class="space-y-1.5 pt-1">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0A6CFF]">Team 1</div>
+              <!-- Reference-inspired Court Grid Scoreboard -->
+              <div class="rounded-2xl overflow-hidden border border-[#0F2544]/20 grid grid-cols-2 court-scoreboard-grid shadow-xs">
+                <div class="bg-[#0F2544]/95 text-white p-3.5 flex flex-col justify-between gap-3 border-r border-white/20">
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200">
+                      Team 1 ${court.running ? '· Serving' : ''}
+                    </div>
+                    ${renderSlot('team1', 0)}
+                    ${renderSlot('team1', 1)}
+                  </div>
+                  <button type="button" ${canScore ? '' : 'disabled'} onclick="recordCourtWin('${court.id}', 1)" class="w-full py-2 px-2.5 rounded-xl text-xs font-extrabold transition ${
+                    canScore
+                      ? 'bg-white text-[#0F2544] hover:bg-blue-50 shadow-xs'
+                      : 'bg-white/15 text-white/50 cursor-not-allowed'
+                  }">
+                    🏆 Team 1 Win
+                  </button>
                 </div>
-                ${renderSlot('team1', 0)}
-                ${renderSlot('team1', 1)}
-                <button type="button" ${canScore ? '' : 'disabled'} onclick="recordCourtWin('${court.id}', 1)" class="w-full py-2 rounded-xl text-xs font-extrabold transition ${
-                  canScore
-                    ? 'bg-[#0F2544] hover:bg-blue-900 text-white'
-                    : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                }">
-                  Team 1 Win
-                </button>
+
+                <div class="bg-[#0A6CFF]/95 text-white p-3.5 flex flex-col justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-100">
+                      Team 2
+                    </div>
+                    ${renderSlot('team2', 0)}
+                    ${renderSlot('team2', 1)}
+                  </div>
+                  <button type="button" ${canScore ? '' : 'disabled'} onclick="recordCourtWin('${court.id}', 2)" class="w-full py-2 px-2.5 rounded-xl text-xs font-extrabold transition ${
+                    canScore
+                      ? 'bg-white text-[#0F2544] hover:bg-blue-50 shadow-xs'
+                      : 'bg-white/15 text-white/50 cursor-not-allowed'
+                  }">
+                    🏆 Team 2 Win
+                  </button>
+                </div>
               </div>
 
-              <div class="space-y-1.5 pt-2 border-t border-slate-100">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">Team 2</div>
-                </div>
-                ${renderSlot('team2', 0)}
-                ${renderSlot('team2', 1)}
-                <button type="button" ${canScore ? '' : 'disabled'} onclick="recordCourtWin('${court.id}', 2)" class="w-full py-2 rounded-xl text-xs font-extrabold transition ${
-                  canScore
-                    ? 'bg-orange-600 hover:bg-orange-700 text-white'
+              <div class="text-center text-[11px] font-medium text-slate-500">
+                Pick a winner first, then select 0–11 score to rotate
+              </div>
+
+              <div class="grid grid-cols-1 gap-2">
+                <button type="button" ${state.matchHistory.length ? '' : 'disabled'} onclick="openEditMatchScoreModal('${state.matchHistory[0]?.id || ''}')" class="py-2 px-3 rounded-xl text-xs font-bold border border-blue-200 transition ${
+                  state.matchHistory.length
+                    ? 'bg-white hover:bg-[#F3F8FF] text-[#0F2544]'
                     : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                 }">
-                  Team 2 Win
+                  Edit last match
                 </button>
               </div>
             </div>
@@ -2102,10 +2374,15 @@
       renderRankings();
       renderDirectory();
       renderMatchHistory();
+      renderSavedOpenPlayHistory();
       setActiveTab(activeTab);
     }
 
     // Global inline handlers
+    window.setCourtFilter = (filterId) => {
+      courtFilter = filterId || 'all';
+      renderCourts();
+    };
     window.assignPlayerToCourtSlot = assignPlayerToCourtSlot;
     window.toggleCourtPlay = toggleCourtPlay;
     window.recordCourtWin = recordCourtWin;
@@ -2226,8 +2503,12 @@
       btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
     });
 
-    document.getElementById('newOpenPlayBtn').addEventListener('click', createNewOpenPlay);
-    document.getElementById('renameOpenPlayBtn').addEventListener('click', openRenameOpenPlayModal);
+    document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.mobileTab));
+    });
+
+    document.getElementById('newOpenPlayBtn')?.addEventListener('click', createNewOpenPlay);
+    document.getElementById('renameOpenPlayBtn')?.addEventListener('click', openRenameOpenPlayModal);
 
     document.getElementById('closeRenameOpenPlayModalBtn').addEventListener('click', closeRenameOpenPlayModal);
     document.getElementById('cancelRenameOpenPlayBtn').addEventListener('click', closeRenameOpenPlayModal);
@@ -2457,10 +2738,14 @@
 
     // End Session Modal
     const endModal = document.getElementById('endSessionModal');
-    document.getElementById('endSessionBtn').addEventListener('click', () => {
-      document.getElementById('endSessionPreview').value = buildSessionNoteText();
-      endModal.classList.remove('hidden');
+    document.getElementById('endSessionBtn').addEventListener('click', openEndSessionFlow);
+    document.getElementById('closeTopThreeModalBtn').addEventListener('click', () => {
+      document.getElementById('topThreePodiumModal')?.classList.add('hidden');
     });
+    document.getElementById('backToSessionBtn').addEventListener('click', () => {
+      document.getElementById('topThreePodiumModal')?.classList.add('hidden');
+    });
+    document.getElementById('proceedToEndSessionModalBtn').addEventListener('click', openEndSessionExportModal);
     document.getElementById('closeEndSessionModalBtn').addEventListener('click', () => endModal.classList.add('hidden'));
     document.getElementById('copyNoteBtn').addEventListener('click', () => {
       const ta = document.getElementById('endSessionPreview');
@@ -2490,16 +2775,19 @@
     // Post-Match Score Modal wiring
     document.getElementById('postMatchScore1Select').addEventListener('change', () => {
       if (!pendingMatchResult || !pendingMatchResult.matchId) return;
-      const s1 = Number(document.getElementById('postMatchScore1Select').value) || 0;
-      const s2 = Number(document.getElementById('postMatchScore2Select').value) || 0;
-      if (s1 !== s2) {
-        pendingMatchResult.winningTeam = s1 > s2 ? 1 : 2;
-        openPostMatchScoreModal({
-          ...pendingMatchResult,
-          score1: s1,
-          score2: s2
-        });
-      }
+    function render() {
+      renderModeButtons();
+      renderCourts();
+      renderQueue();
+      renderRoster();
+      renderLockedPartners();
+      renderRankings();
+      renderDirectory();
+      renderMatchHistory();
+      setActiveTab(activeTab);
+    }
+
+    // Global inline handlers
     });
     document.getElementById('postMatchScore2Select').addEventListener('change', () => {
       if (!pendingMatchResult || !pendingMatchResult.matchId) return;

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dipolog Pickleball Club — Court Rotation & Rankings</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -17,14 +18,12 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* Subtle pickleball court grid inside live scoreboards */
     .court-scoreboard-grid {
       background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
       background-size: 24px 24px;
     }
-    /* Clean borderless player slot dropdowns on courts */
     .court-slot-select {
       appearance: none;
       -webkit-appearance: none;
@@ -57,7 +56,6 @@
               <path id="dpbcArc" d="M 18,62 A 42,42 0 1,0 102,62" />
             </defs>
             <circle cx="60" cy="60" r="58" fill="#FFFFFF" />
-            <!-- Pickleball silhouette with perforations -->
             <circle cx="60" cy="43" r="24" fill="#0F172A" />
             <circle cx="60" cy="27" r="4.3" fill="#FFFFFF" />
             <circle cx="46" cy="31" r="4.1" fill="#FFFFFF" />
@@ -68,11 +66,9 @@
             <circle cx="48" cy="57" r="4.0" fill="#FFFFFF" />
             <circle cx="60" cy="59" r="3.9" fill="#FFFFFF" />
             <circle cx="72" cy="57" r="4.0" fill="#FFFFFF" />
-            <!-- Stylized upward support motif beneath ball -->
             <path d="M44 65 C43 74, 48 80, 47 90 C44 86, 40 84, 38 88 C42 93, 46 98, 45 104 C50 98, 53 91, 52 82 C52 74, 50 69, 49 65 Z" fill="#0F172A" />
             <path d="M76 65 C77 74, 72 80, 73 90 C76 86, 80 84, 82 88 C78 93, 74 98, 75 104 C70 98, 67 91, 68 82 C68 74, 70 69, 71 65 Z" fill="#0F172A" />
             <path d="M56 67 C55 78, 57 89, 60 103 C63 89, 65 78, 64 67 C62 72, 58 72, 56 67 Z" fill="#0F172A" />
-            <!-- Curved club text -->
             <text fill="#0F172A" font-size="8.6" font-weight="900" letter-spacing="1.4">
               <textPath href="#dpbcArc" startOffset="50%" text-anchor="middle">
                 DIPOLOG PICKLEBALL CLUB
@@ -91,7 +87,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Mode Switcher -->
         <div class="inline-flex rounded-xl bg-white/10 p-1 border border-white/15">
           <button id="modeCasualBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
             Casual (No DUPR)
@@ -101,7 +96,6 @@
           </button>
         </div>
 
-        <!-- Multi-Session Open Play Tabs -->
         <div class="flex items-center gap-1.5 bg-white/10 rounded-xl px-2 py-1 border border-white/15 max-w-full overflow-x-auto">
           <div id="openPlayTabsList" class="flex items-center gap-1"></div>
           <select id="newOpenPlayModeSelect" class="rounded-lg bg-white text-[#0F2544] px-2 py-1 text-[11px] font-extrabold shrink-0 cursor-pointer" title="Mode for new Open Play tab">
@@ -116,7 +110,6 @@
           </button>
         </div>
 
-        <!-- Rotation Selector -->
         <div class="flex items-center gap-2 bg-white text-[#0F2544] rounded-xl px-3 py-1.5 border border-blue-200 shadow-sm">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Rotation</span>
           <select id="rotationSelect" class="text-xs font-bold bg-transparent focus:outline-none cursor-pointer">
@@ -126,7 +119,6 @@
           </select>
         </div>
 
-        <!-- Bulk Paste / CSV Button -->
         <div class="relative">
           <button id="bulkToggleBtn" type="button" class="px-3 py-2 rounded-xl bg-[#0A6CFF] hover:bg-blue-500 text-white text-xs font-bold transition shadow-sm">
             Bulk Paste / CSV
@@ -153,7 +145,6 @@
           </div>
         </div>
 
-        <!-- Compact Toggle -->
         <button id="toggleCompactBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition">
           Compact
         </button>
@@ -171,7 +162,6 @@
 
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
-    <!-- Workspace Tab Navigation (Desktop / Tablet) -->
     <nav id="workspaceTabs" aria-label="Workspace tabs" class="hidden md:flex bg-white rounded-2xl border border-blue-100 p-1.5 shadow-sm flex-wrap items-center gap-1.5">
       <button type="button" data-tab="courts" class="workspace-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0F2544] text-white shadow-xs transition">
         Courts &amp; Queue
@@ -187,7 +177,6 @@
       </button>
     </nav>
 
-    <!-- Rotation Rule Bar -->
     <section class="bg-white rounded-2xl border border-blue-100 px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span class="px-2.5 py-1 rounded-full bg-blue-50 text-[#0A6CFF] font-extrabold border border-blue-200">
@@ -208,9 +197,7 @@
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Left/Center Column: Courts, Queue, Match Scores -->
       <div id="tabPanelCourts" class="lg:col-span-8 space-y-5">
-        <!-- Live Courts Card -->
         <section data-tab-card="courts" class="bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div class="flex flex-wrap items-center gap-2.5">
@@ -245,13 +232,10 @@
             </div>
           </div>
 
-          <!-- Court Filter Pills (reference-inspired) -->
           <div id="courtFilterPills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
-
           <div id="courtsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
-        <!-- Up Next Queue -->
         <section data-tab-card="courts" class="bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -265,7 +249,6 @@
           <div id="queueList" class="space-y-3"></div>
         </section>
 
-        <!-- Match Scores (Chronological) -->
         <section data-tab-card="scores" class="bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -287,9 +270,7 @@
         </section>
       </div>
 
-      <!-- Right Column: Add Player, Roster, Rankings, Directory -->
       <aside id="tabPanelSidebar" class="lg:col-span-4 space-y-5">
-        <!-- Add Player to Session -->
         <section data-tab-card="roster" class="bg-white rounded-2xl border border-blue-100 p-4 shadow-sm space-y-3">
           <h2 class="text-sm font-extrabold text-[#0F2544]">Add Player to Session</h2>
           <form id="addPlayerForm" class="space-y-2.5">
@@ -314,7 +295,6 @@
           </form>
         </section>
 
-        <!-- Session Roster -->
         <section data-tab-card="roster" class="bg-white rounded-2xl border border-blue-100 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -326,7 +306,6 @@
           <div id="rosterList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
         </section>
 
-        <!-- Locked Partners -->
         <section data-tab-card="roster" class="bg-white rounded-2xl border border-blue-100 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -346,7 +325,6 @@
           <div id="lockedPartnersList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
         </section>
 
-        <!-- Player Rankings Leaderboard -->
         <section data-tab-card="directory" class="bg-white rounded-2xl border border-blue-100 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -358,7 +336,6 @@
           <div id="rankingsList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
         </section>
 
-        <!-- Club Directory (Check-In) -->
         <section data-tab-card="directory" class="bg-white rounded-2xl border border-blue-100 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -374,7 +351,7 @@
     </div>
   </main>
 
-  <!-- Mobile Bottom Navigation Bar (reference-inspired) -->
+  <!-- Mobile Bottom Navigation Bar -->
   <nav id="mobileBottomNav" aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-blue-100 shadow-lg">
     <div class="max-w-md mx-auto grid grid-cols-4 px-1 py-1.5">
       <button type="button" data-mobile-tab="courts" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-extrabold text-[#0F2544] bg-[#F3F8FF]">
@@ -488,7 +465,7 @@
     </div>
   </div>
 
-  <!-- Top 3 Rankings Podium Modal (shown on End Session) -->
+  <!-- Top 3 Rankings Podium Modal -->
   <div id="topThreePodiumModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl border border-blue-100 shadow-2xl max-w-xl w-full overflow-hidden">
       <div class="bg-gradient-to-br from-[#0F2544] via-[#0A6CFF] to-[#1D4ED8] text-white px-5 pt-5 pb-6 space-y-4">
@@ -508,11 +485,8 @@
             ✕
           </button>
         </div>
-
-        <!-- Reference-inspired 2 - 1 - 3 Podium -->
         <div id="topThreePodiumGrid" class="grid grid-cols-3 items-end gap-2 sm:gap-3 pt-4"></div>
       </div>
-
       <div class="p-4 sm:p-5 bg-white flex flex-wrap items-center justify-between gap-2">
         <button id="backToSessionBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
           Back to Session
@@ -527,6 +501,16 @@
   <script>
     const STORAGE_KEY = 'dpbc_session_v2';
     const DIRECTORY_KEY = 'dpbc_directory_v2';
+
+    const SUPABASE_URL = 'https://xulnljaoavjjxmldcckw.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable__9rnWwe-3uYgK2mqemnPFw_0npHTqAS';
+    const sb = window.supabase?.createClient
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let isSavingToSupabase = false;
+    let pendingSupabaseSave = false;
+    let realtimeTimer = null;
 
     function createEmptyModeState(mode = 'casual') {
       return {
@@ -620,48 +604,6 @@
       appState.dupr_only = op.dupr_only;
     }
 
-    function switchOpenPlay(opId) {
-      ensureOpenPlaysInitialized();
-      const target = appState.openPlays.find((op) => op.id === opId);
-      if (!target) return;
-      appState.activeOpenPlayId = target.id;
-      appState.activeMode = target.mode === 'dupr_only' ? 'dupr_only' : 'casual';
-      syncActiveOpenPlayToLegacyFields();
-      saveState();
-      render();
-      showToast(`Switched to "${target.title}" (${appState.activeMode === 'dupr_only' ? 'DUPR' : 'Casual'}).`);
-    }
-
-    function setOpenPlayMode(opId, nextMode) {
-      ensureOpenPlaysInitialized();
-      const target = appState.openPlays.find((op) => op.id === opId);
-      if (!target) return;
-      const normalized = nextMode === 'dupr_only' ? 'dupr_only' : 'casual';
-      target.mode = normalized;
-      if (target.id === getActiveOpenPlay().id) {
-        appState.activeMode = normalized;
-      }
-      saveState();
-      render();
-      showToast(`"${target.title}" set to ${normalized === 'dupr_only' ? 'DUPR' : 'Casual'}.`, 'success');
-    }
-
-    function createNewOpenPlay() {
-      ensureOpenPlaysInitialized();
-      const selectedMode = document.getElementById('newOpenPlayModeSelect')?.value || appState.activeMode || 'casual';
-      const normalizedMode = selectedMode === 'dupr_only' ? 'dupr_only' : 'casual';
-      const nextNum = appState.openPlays.length + 1;
-      const modeTag = normalizedMode === 'dupr_only' ? 'DUPR' : 'Casual';
-      const newOp = createOpenPlaySession(`Open Play ${nextNum} (${modeTag})`, normalizedMode);
-      appState.openPlays.push(newOp);
-      appState.activeOpenPlayId = newOp.id;
-      appState.activeMode = normalizedMode;
-      syncActiveOpenPlayToLegacyFields();
-      saveState();
-      render();
-      showToast(`Created "${newOp.title}" in ${modeTag} mode.`, 'success');
-    }
-
     let appState = {
       activeMode: 'casual',
       compact: false,
@@ -677,93 +619,6 @@
     let editingMatchId = null;
     let activeTab = 'courts';
     let courtFilter = 'all';
-
-    function openRenameOpenPlayModal() {
-      const op = getActiveOpenPlay();
-      const modal = document.getElementById('renameOpenPlayModal');
-      const input = document.getElementById('renameOpenPlayInput');
-      if (!modal || !input) return;
-      input.value = op.title || '';
-      modal.classList.remove('hidden');
-      input.focus();
-      input.select();
-    }
-
-    function closeRenameOpenPlayModal() {
-      document.getElementById('renameOpenPlayModal')?.classList.add('hidden');
-    }
-
-    function closeOpenPlay(opId) {
-      ensureOpenPlaysInitialized();
-      if (appState.openPlays.length <= 1) {
-        showToast('At least one Open Play tab must stay open.', 'error');
-        return;
-      }
-      const idx = appState.openPlays.findIndex((op) => op.id === opId);
-      if (idx === -1) return;
-      const [removed] = appState.openPlays.splice(idx, 1);
-      if (appState.activeOpenPlayId === opId) {
-        appState.activeOpenPlayId = appState.openPlays[Math.max(0, idx - 1)].id;
-      }
-      syncActiveOpenPlayToLegacyFields();
-      saveState();
-      render();
-      showToast(`Closed "${removed.title}".`);
-    }
-
-    function setActiveTab(tabName) {
-      const validTabs = ['courts', 'scores', 'roster', 'directory'];
-      activeTab = validTabs.includes(tabName) ? tabName : 'courts';
-
-      document.querySelectorAll('.workspace-tab').forEach((btn) => {
-        const isCurrent = btn.dataset.tab === activeTab;
-        btn.className =
-          'workspace-tab px-3.5 py-2 rounded-xl text-xs transition ' +
-          (isCurrent
-            ? 'font-extrabold bg-[#0F2544] text-white shadow-xs'
-            : 'font-bold text-slate-600 hover:bg-[#F3F8FF] hover:text-[#0F2544]');
-      });
-
-      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
-        const isCurrent = btn.dataset.mobileTab === activeTab;
-        btn.className =
-          'mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] transition ' +
-          (isCurrent
-            ? 'font-extrabold text-[#0F2544] bg-[#F3F8FF]'
-            : 'font-semibold text-slate-500 hover:text-[#0F2544]');
-      });
-
-      const courtsCol = document.getElementById('tabPanelCourts');
-      const sidebarCol = document.getElementById('tabPanelSidebar');
-
-      if (activeTab === 'courts') {
-        courtsCol?.classList.remove('hidden');
-        sidebarCol?.classList.remove('hidden');
-        courtsCol?.classList.remove('lg:col-span-12');
-        courtsCol?.classList.add('lg:col-span-8');
-        sidebarCol?.classList.remove('lg:col-span-12');
-        sidebarCol?.classList.add('lg:col-span-4');
-        document.querySelectorAll('[data-tab-card]').forEach((card) => {
-          card.classList.toggle('hidden', card.dataset.tabCard === 'scores');
-        });
-      } else if (activeTab === 'scores') {
-        courtsCol?.classList.remove('hidden');
-        sidebarCol?.classList.add('hidden');
-        courtsCol?.classList.remove('lg:col-span-8');
-        courtsCol?.classList.add('lg:col-span-12');
-        document.querySelectorAll('[data-tab-card]').forEach((card) => {
-          card.classList.toggle('hidden', card.dataset.tabCard !== 'scores');
-        });
-      } else {
-        courtsCol?.classList.add('hidden');
-        sidebarCol?.classList.remove('hidden');
-        sidebarCol?.classList.remove('lg:col-span-4');
-        sidebarCol?.classList.add('lg:col-span-12');
-        document.querySelectorAll('[data-tab-card]').forEach((card) => {
-          card.classList.toggle('hidden', card.dataset.tabCard !== activeTab);
-        });
-      }
-    }
 
     function showToast(message, type = 'info') {
       const banner = document.getElementById('toastBanner');
@@ -861,91 +716,6 @@
       return entries;
     }
 
-    function buildSessionNoteText(mode = appState.activeMode) {
-      const op = getActiveOpenPlay();
-      const state = getState(mode);
-      const modeLabel = mode === 'dupr_only' ? 'DUPR Only' : 'Casual (No DUPR)';
-      const lines = [
-        `Dipolog Pickleball Club — Session Note`,
-        `Open Play: ${op.title} (${modeLabel})`,
-        `Generated: ${new Date().toLocaleString()}`,
-        `Players: ${state.players.length} | Matches: ${state.matchHistory.length}`,
-        ``
-      ];
-
-      lines.push(`--- Rankings ---`);
-      const ranked = getRankedPlayers(state);
-      if (!ranked.length) {
-        lines.push(`No players recorded.`);
-      } else {
-        ranked.forEach((p, idx) => {
-          const diff = (Number(p.pointsFor) || 0) - (Number(p.pointsAgainst) || 0);
-          lines.push(`${idx + 1}. ${p.name} — ${p.wins || 0}W-${p.losses || 0}L (${p.gamesPlayed || 0} GP, ${diff >= 0 ? '+' : ''}${diff} pts)`);
-        });
-      }
-
-      lines.push(``, `--- Matches ---`);
-      if (!state.matchHistory.length) {
-        lines.push(`No matches recorded.`);
-      } else {
-        [...state.matchHistory].reverse().forEach((m, idx) => {
-          lines.push(
-            `${idx + 1}. [${m.recordedAt}] ${m.courtName}: ${m.team1Names.join(' & ')} ${m.score1}–${m.score2} ${m.team2Names.join(' & ')} (Team ${m.winningTeam} Win, ${formatTimer(m.durationSec)})`
-          );
-        });
-      }
-
-      return lines.join('\n');
-    }
-
-    function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        localStorage.setItem(DIRECTORY_KEY, JSON.stringify(directory));
-      } catch (err) {
-        console.warn('Could not persist state:', err);
-      }
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState = {
-            activeMode: parsed.activeMode === 'dupr_only' ? 'dupr_only' : 'casual',
-            compact: Boolean(parsed.compact),
-            casual: { ...createEmptyModeState('casual'), ...(parsed.casual || {}) },
-            dupr_only: { ...createEmptyModeState('dupr_only'), ...(parsed.dupr_only || {}) },
-            openPlays: Array.isArray(parsed.openPlays) ? parsed.openPlays : [],
-            activeOpenPlayId: parsed.activeOpenPlayId || null
-          };
-        }
-        ensureOpenPlaysInitialized();
-        syncActiveOpenPlayToLegacyFields();
-        const dirRaw = localStorage.getItem(DIRECTORY_KEY);
-        if (dirRaw) {
-          const parsedDir = JSON.parse(dirRaw);
-          if (Array.isArray(parsedDir)) directory = parsedDir;
-        }
-      } catch (err) {
-        console.warn('Failed to load state:', err);
-        ensureOpenPlaysInitialized();
-      }
-    }
-
     function formatTimer(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
       const mins = String(Math.floor(s / 60)).padStart(2, '0');
@@ -980,6 +750,254 @@
       });
     }
 
+    // Supabase serialization & sync
+    function serializeDirectoryRow(m) {
+      return {
+        id: m.id,
+        name: m.name,
+        rating: Number(m.rating) || 3.5,
+        dupr_id: m.duprId || '',
+        email: m.email || '',
+        mode: m.mode || 'casual',
+        games_played: Number(m.gamesPlayed) || 0,
+        wins: Number(m.wins) || 0,
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function hydrateDirectoryRow(r) {
+      return {
+        id: r.id,
+        name: r.name,
+        rating: Number(r.rating) || 3.5,
+        duprId: r.dupr_id || '',
+        email: r.email || '',
+        mode: r.mode || 'casual',
+        gamesPlayed: Number(r.games_played) || 0,
+        wins: Number(r.wins) || 0
+      };
+    }
+
+    function serializeMatchRow(openPlayId, mode, m) {
+      return {
+        id: m.id,
+        open_play_id: openPlayId,
+        mode,
+        court_name: m.courtName || 'Court 1',
+        winning_team: Number(m.winningTeam) || 1,
+        score1: Number(m.score1) || 0,
+        score2: Number(m.score2) || 0,
+        team1_names: Array.isArray(m.team1Names) ? m.team1Names : [],
+        team2_names: Array.isArray(m.team2Names) ? m.team2Names : [],
+        duration_sec: Number(m.durationSec) || 0,
+        recorded_at: m.recordedAt || ''
+      };
+    }
+
+    function hydrateMatchRow(r) {
+      return {
+        id: r.id,
+        courtName: r.court_name,
+        winningTeam: r.winning_team,
+        score1: r.score1,
+        score2: r.score2,
+        team1: [],
+        team2: [],
+        team1Names: r.team1_names || [],
+        team2Names: r.team2_names || [],
+        durationSec: r.duration_sec || 0,
+        recordedAt: r.recorded_at || ''
+      };
+    }
+
+    async function syncToSupabase() {
+      if (!sb) return;
+      if (isSavingToSupabase) {
+        pendingSupabaseSave = true;
+        return;
+      }
+      isSavingToSupabase = true;
+
+      try {
+        ensureOpenPlaysInitialized();
+
+        const sessionRows = appState.openPlays.map((op) => ({
+          id: op.id,
+          title: op.title,
+          mode: op.mode === 'dupr_only' ? 'dupr_only' : 'casual',
+          payload: {
+            activeMode: op.mode === 'dupr_only' ? 'dupr_only' : 'casual',
+            isActive: op.id === appState.activeOpenPlayId,
+            compact: Boolean(appState.compact),
+            casual: cloneModeState('casual', op.casual),
+            dupr_only: cloneModeState('dupr_only', op.dupr_only)
+          },
+          updated_at: new Date().toISOString()
+        }));
+
+        const { error: sessErr } = await sb
+          .from('open_play_sessions')
+          .upsert(sessionRows, { onConflict: 'id' });
+        if (sessErr) throw sessErr;
+
+        if (directory.length) {
+          const { error: dirErr } = await sb
+            .from('club_directory')
+            .upsert(directory.map(serializeDirectoryRow), { onConflict: 'id' });
+          if (dirErr) throw dirErr;
+        }
+
+        const matchRows = [];
+        appState.openPlays.forEach((op) => {
+          ['casual', 'dupr_only'].forEach((mode) => {
+            (op[mode]?.matchHistory || []).forEach((m) => {
+              matchRows.push(serializeMatchRow(op.id, mode, m));
+            });
+          });
+        });
+
+        if (matchRows.length) {
+          const { error: matchErr } = await sb
+            .from('match_records')
+            .upsert(matchRows, { onConflict: 'id' });
+          if (matchErr) throw matchErr;
+        }
+      } catch (err) {
+        console.error('Supabase sync failed:', err);
+        showToast('Cloud sync failed — kept local copy.', 'error');
+      } finally {
+        isSavingToSupabase = false;
+        if (pendingSupabaseSave) {
+          pendingSupabaseSave = false;
+          syncToSupabase();
+        }
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(DIRECTORY_KEY, JSON.stringify(directory));
+      } catch (err) {
+        console.warn('Could not persist state locally:', err);
+      }
+      syncToSupabase();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            activeMode: parsed.activeMode === 'dupr_only' ? 'dupr_only' : 'casual',
+            compact: Boolean(parsed.compact),
+            casual: { ...createEmptyModeState('casual'), ...(parsed.casual || {}) },
+            dupr_only: { ...createEmptyModeState('dupr_only'), ...(parsed.dupr_only || {}) },
+            openPlays: Array.isArray(parsed.openPlays) ? parsed.openPlays : [],
+            activeOpenPlayId: parsed.activeOpenPlayId || null
+          };
+        }
+        ensureOpenPlaysInitialized();
+        syncActiveOpenPlayToLegacyFields();
+        const dirRaw = localStorage.getItem(DIRECTORY_KEY);
+        if (dirRaw) {
+          const parsedDir = JSON.parse(dirRaw);
+          if (Array.isArray(parsedDir)) directory = parsedDir;
+        }
+      } catch (err) {
+        console.warn('Failed to load state:', err);
+        ensureOpenPlaysInitialized();
+      }
+    }
+
+    async function loadFromSupabase() {
+      if (!sb) return;
+      const [dirRes, sessRes, matchRes] = await Promise.all([
+        sb.from('club_directory').select('*').order('name', { ascending: true }),
+        sb.from('open_play_sessions').select('*').order('updated_at', { ascending: true }),
+        sb.from('match_records').select('*').order('created_at', { ascending: false })
+      ]);
+
+      if (dirRes.error) throw dirRes.error;
+      if (sessRes.error) throw sessRes.error;
+      if (matchRes.error) throw matchRes.error;
+
+      if (Array.isArray(dirRes.data) && dirRes.data.length) {
+        directory = dirRes.data.map(hydrateDirectoryRow);
+      }
+
+      if (Array.isArray(sessRes.data) && sessRes.data.length) {
+        const matchesBySession = new Map();
+        (matchRes.data || []).forEach((row) => {
+          const key = `${row.open_play_id}::${row.mode}`;
+          if (!matchesBySession.has(key)) matchesBySession.set(key, []);
+          matchesBySession.get(key).push(hydrateMatchRow(row));
+        });
+
+        appState.openPlays = sessRes.data.map((row) => {
+          const p = row.payload || {};
+          const casual = cloneModeState('casual', p.casual);
+          const duprOnly = cloneModeState('dupr_only', p.dupr_only);
+
+          ['casual', 'dupr_only'].forEach((mode) => {
+            const dbMatches = matchesBySession.get(`${row.id}::${mode}`);
+            if (dbMatches && dbMatches.length) {
+              const target = mode === 'dupr_only' ? duprOnly : casual;
+              const payloadById = new Map((target.matchHistory || []).map((m) => [m.id, m]));
+              target.matchHistory = dbMatches.map((m) => ({
+                ...m,
+                team1: payloadById.get(m.id)?.team1 || [],
+                team2: payloadById.get(m.id)?.team2 || []
+              }));
+            }
+          });
+
+          return {
+            id: row.id,
+            title: row.title,
+            mode: row.mode === 'dupr_only' ? 'dupr_only' : 'casual',
+            casual,
+            dupr_only: duprOnly
+          };
+        });
+
+        const activeRow = sessRes.data.find((r) => r.payload?.isActive) || sessRes.data[0];
+        appState.activeOpenPlayId = activeRow.id;
+        appState.activeMode = activeRow.mode === 'dupr_only' ? 'dupr_only' : 'casual';
+        appState.compact = Boolean(activeRow.payload?.compact);
+        syncActiveOpenPlayToLegacyFields();
+      }
+    }
+
+    function subscribeRealtime() {
+      if (!sb || typeof sb.channel !== 'function') return;
+      const scheduleReload = () => {
+        if (isSavingToSupabase) return;
+        const modalOpen =
+          !document.getElementById('postMatchScoreModal')?.classList.contains('hidden') ||
+          !document.getElementById('renameOpenPlayModal')?.classList.contains('hidden');
+        if (modalOpen) return;
+        clearTimeout(realtimeTimer);
+        realtimeTimer = setTimeout(() => {
+          loadFromSupabase()
+            .then(() => {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+              localStorage.setItem(DIRECTORY_KEY, JSON.stringify(directory));
+              render();
+            })
+            .catch(() => {});
+        }, 400);
+      };
+
+      sb.channel('dpbc-live-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'open_play_sessions' }, scheduleReload)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'club_directory' }, scheduleReload)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'match_records' }, scheduleReload)
+        .subscribe();
+    }
+
+    // Core rotation & session functions
     function getRepeatPenalty(state, t1, t2, t1Locked = false, t2Locked = false) {
       let penalty = 0;
       const pHist = state.partnerHistory || {};
@@ -991,17 +1009,13 @@
       ];
       pairs.forEach(({ pair: [a, b], locked }) => {
         if (a && b && !locked) {
-          const count = pHist[pairKey(a, b)] || 0;
-          penalty += count * 120;
+          penalty += (pHist[pairKey(a, b)] || 0) * 120;
         }
       });
 
       for (const a of t1) {
         for (const b of t2) {
-          if (a && b) {
-            const count = oHist[pairKey(a, b)] || 0;
-            penalty += count * 55;
-          }
+          if (a && b) penalty += (oHist[pairKey(a, b)] || 0) * 55;
         }
       }
 
@@ -1025,9 +1039,7 @@
 
       const pairs = [];
       for (let i = 0; i < units.length; i++) {
-        if (units[i].length === 2) {
-          pairs.push({ team: units[i], unitIndices: [i], locked: true });
-        }
+        if (units[i].length === 2) pairs.push({ team: units[i], unitIndices: [i], locked: true });
       }
       for (let i = 0; i < units.length; i++) {
         if (units[i].length !== 1) continue;
@@ -1055,88 +1067,17 @@
           const avg1 = (Number(p1.rating || 3.5) + Number(p2.rating || 3.5)) / 2;
           const avg2 = (Number(p3.rating || 3.5) + Number(p4.rating || 3.5)) / 2;
           const ratingDiff = Math.abs(avg1 - avg2) * 20;
+          const gpSum = (Number(p1.gamesPlayed) || 0) + (Number(p2.gamesPlayed) || 0) + (Number(p3.gamesPlayed) || 0) + (Number(p4.gamesPlayed) || 0);
+          const score = gpSum * 14 + getRepeatPenalty(state, t1, t2, pA.locked, pB.locked) + ratingDiff;
 
-          const gpSum =
-            (Number(p1.gamesPlayed) || 0) +
-            (Number(p2.gamesPlayed) || 0) +
-            (Number(p3.gamesPlayed) || 0) +
-            (Number(p4.gamesPlayed) || 0);
-
-          const repeatPenalty = getRepeatPenalty(state, t1, t2, pA.locked, pB.locked);
-          const score = gpSum * 14 + repeatPenalty + ratingDiff;
-
-          if (!best || score < best.score) {
-            best = { score, team1: t1, team2: t2, ids: [...t1, ...t2] };
-          }
+          if (!best || score < best.score) best = { score, team1: t1, team2: t2, ids: [...t1, ...t2] };
         }
       }
-
       return best;
-    }
-
-    function lockPartnerPair(playerAId, playerBId) {
-      const state = getState();
-      if (!playerAId || !playerBId || playerAId === playerBId) {
-        showToast('Select two different players to lock in as partners.', 'error');
-        return;
-      }
-      if (getLockedPartnerId(playerAId, state) || getLockedPartnerId(playerBId, state)) {
-        showToast('One or both players are already locked with a partner. Unlock first.', 'error');
-        return;
-      }
-
-      state.lockedPartners = state.lockedPartners || [];
-      state.lockedPartners.push([playerAId, playerBId]);
-
-      state.courts.forEach((court) => {
-        if (court.running) return;
-        ['team1', 'team2'].forEach((team) => {
-          if (court[team].includes(playerAId) && !court[team].includes(playerBId)) {
-            const emptyIdx = court[team].findIndex((x) => !x);
-            if (emptyIdx !== -1) {
-              state.courts.forEach((c) => {
-                ['team1', 'team2'].forEach((t) => {
-                  c[t] = c[t].map((id) => (id === playerBId ? null : id));
-                });
-              });
-              court[team][emptyIdx] = playerBId;
-            }
-          } else if (court[team].includes(playerBId) && !court[team].includes(playerAId)) {
-            const emptyIdx = court[team].findIndex((x) => !x);
-            if (emptyIdx !== -1) {
-              state.courts.forEach((c) => {
-                ['team1', 'team2'].forEach((t) => {
-                  c[t] = c[t].map((id) => (id === playerAId ? null : id));
-                });
-              });
-              court[team][emptyIdx] = playerAId;
-            }
-          }
-        });
-      });
-
-      syncQueueAndWaitOrder(state);
-      autoFillOpenCourts(state);
-      saveState();
-      render();
-      const aName = getPlayer(playerAId, state)?.name || 'Player 1';
-      const bName = getPlayer(playerBId, state)?.name || 'Player 2';
-      showToast(`Locked in ${aName} & ${bName} as partners!`, 'success');
-    }
-
-    function unlockPartnerPair(index) {
-      const state = getState();
-      if (!Array.isArray(state.lockedPartners) || !state.lockedPartners[index]) return;
-      const [a, b] = state.lockedPartners[index];
-      state.lockedPartners.splice(index, 1);
-      saveState();
-      render();
-      showToast(`Unlocked ${getPlayer(a, state)?.name || 'Player'} & ${getPlayer(b, state)?.name || 'Player'}.`);
     }
 
     function autoFillOpenCourts(state = getState()) {
       syncQueueAndWaitOrder(state);
-
       const orderedQueue = [...state.queue].sort((a, b) => {
         const pa = getPlayer(a, state);
         const pb = getPlayer(b, state);
@@ -1146,7 +1087,6 @@
       });
 
       let filledAny = false;
-
       for (const court of state.courts) {
         if (court.running) continue;
         const slots = [
@@ -1189,9 +1129,7 @@
     function upsertDirectoryMember(player, mode) {
       const key = (player.duprId || player.name).trim().toLowerCase();
       if (!key) return;
-      const existing = directory.find(
-        (m) => (m.duprId || m.name).trim().toLowerCase() === key
-      );
+      const existing = directory.find((m) => (m.duprId || m.name).trim().toLowerCase() === key);
       if (existing) {
         existing.rating = player.rating;
         existing.gamesPlayed = Math.max(Number(existing.gamesPlayed) || 0, Number(player.gamesPlayed) || 0);
@@ -1215,23 +1153,16 @@
       const trimmed = String(name || '').trim();
       if (!trimmed) return null;
       const state = getState(targetMode);
-      const normalizedKey = trimmed.toLowerCase();
-
-      const duplicate = (state.players || []).find(
-        (p) => String(p.name || '').trim().toLowerCase() === normalizedKey
-      );
+      const duplicate = (state.players || []).find((p) => String(p.name || '').trim().toLowerCase() === trimmed.toLowerCase());
       if (duplicate) {
-        const err = new Error(`Player "${trimmed}" is already in this session (matches "${duplicate.name}").`);
-        err.code = 'DUPLICATE_PLAYER_NAME';
+        const err = new Error(`Player "${trimmed}" is already in this session.`);
         throw err;
       }
-
-      const numericRating = Math.min(6.0, Math.max(1.0, Number(rating) || 3.5));
 
       const player = {
         id: 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
         name: trimmed,
-        rating: numericRating,
+        rating: Math.min(6.0, Math.max(1.0, Number(rating) || 3.5)),
         duprId: targetMode === 'dupr_only' ? String(duprId || '').trim() : '',
         email: targetMode === 'dupr_only' ? String(email || '').trim() : '',
         gamesPlayed: 0,
@@ -1250,11 +1181,37 @@
       return player;
     }
 
+    function lockPartnerPair(playerAId, playerBId) {
+      const state = getState();
+      if (!playerAId || !playerBId || playerAId === playerBId) {
+        showToast('Select two different players to lock in as partners.', 'error');
+        return;
+      }
+      if (getLockedPartnerId(playerAId, state) || getLockedPartnerId(playerBId, state)) {
+        showToast('One or both players are already locked with a partner.', 'error');
+        return;
+      }
+      state.lockedPartners = state.lockedPartners || [];
+      state.lockedPartners.push([playerAId, playerBId]);
+      syncQueueAndWaitOrder(state);
+      autoFillOpenCourts(state);
+      saveState();
+      render();
+      showToast('Locked in partners!', 'success');
+    }
+
+    function unlockPartnerPair(index) {
+      const state = getState();
+      if (!Array.isArray(state.lockedPartners) || !state.lockedPartners[index]) return;
+      state.lockedPartners.splice(index, 1);
+      saveState();
+      render();
+    }
+
     function assignPlayerToCourtSlot(courtId, team, slotIdx, playerId) {
       const state = getState();
       const court = state.courts.find((c) => c.id === courtId);
       if (!court) return;
-
       if (playerId) {
         state.courts.forEach((c) => {
           ['team1', 'team2'].forEach((t) => {
@@ -1262,22 +1219,7 @@
           });
         });
       }
-
       court[team][slotIdx] = playerId || null;
-
-      if (playerId) {
-        const partnerId = getLockedPartnerId(playerId, state);
-        const otherIdx = slotIdx === 0 ? 1 : 0;
-        if (partnerId && !court[team].includes(partnerId) && !court[team][otherIdx]) {
-          state.courts.forEach((c) => {
-            ['team1', 'team2'].forEach((t) => {
-              c[t] = c[t].map((id) => (id === partnerId ? null : id));
-            });
-          });
-          court[team][otherIdx] = partnerId;
-        }
-      }
-
       syncQueueAndWaitOrder(state);
       saveState();
       render();
@@ -1287,79 +1229,21 @@
       const state = getState();
       const court = state.courts.find((c) => c.id === courtId);
       if (!court) return;
-
       const allFour = [...court.team1, ...court.team2].every(Boolean);
       if (!court.running && !allFour) {
         showToast('Assign all 4 players before starting the match.', 'error');
         return;
       }
-
       if (!court.running) {
         court.running = true;
         court.startedAt = Date.now();
       } else {
-        if (court.startedAt) {
-          court.elapsedSec += Math.floor((Date.now() - court.startedAt) / 1000);
-        }
+        if (court.startedAt) court.elapsedSec += Math.floor((Date.now() - court.startedAt) / 1000);
         court.running = false;
         court.startedAt = null;
       }
       saveState();
       renderCourts();
-    }
-
-    function recordCourtWin(courtId, winningTeam) {
-      const state = getState();
-      const court = state.courts.find((c) => c.id === courtId);
-      if (!court) return;
-
-      const capturedElapsedSec =
-        court.running && court.startedAt
-          ? (court.elapsedSec || 0) + Math.floor((Date.now() - court.startedAt) / 1000)
-          : court.elapsedSec || 0;
-
-      const t1 = [...court.team1];
-      const t2 = [...court.team2];
-      const t1Names = t1.map((id) => getPlayer(id, state)?.name || 'TBD');
-      const t2Names = t2.map((id) => getPlayer(id, state)?.name || 'TBD');
-
-      pendingMatchResult = {
-        mode: appState.activeMode,
-        courtId,
-        winningTeam,
-        team1: t1,
-        team2: t2,
-        team1Names: t1Names,
-        team2Names: t2Names,
-        durationSec: capturedElapsedSec
-      };
-
-      openPostMatchScoreModal(pendingMatchResult);
-    }
-
-    function openEditMatchScoreModal(matchId) {
-      const state = getState();
-      const idx = (state.matchHistory || []).findIndex((m) => m.id === matchId);
-      if (idx === -1) return;
-      const m = state.matchHistory[idx];
-
-      editingMatchId = matchId;
-      const inferredWinner = m.score2 > m.score1 ? 2 : 1;
-
-      pendingMatchResult = {
-        mode: appState.activeMode,
-        matchId,
-        winningTeam: m.winningTeam || inferredWinner,
-        team1: [...(m.team1 || [])],
-        team2: [...(m.team2 || [])],
-        team1Names: m.team1Names || ['Team 1'],
-        team2Names: m.team2Names || ['Team 2'],
-        durationSec: m.durationSec || 0,
-        score1: Number(m.score1) || 0,
-        score2: Number(m.score2) || 0
-      };
-
-      openPostMatchScoreModal(pendingMatchResult);
     }
 
     function openPostMatchScoreModal(match) {
@@ -1373,40 +1257,18 @@
       s2Select.innerHTML = optionsHtml;
 
       const isEditing = Boolean(match.matchId);
-      const defaultWin = 11;
-      const defaultLose = 7;
-      const s1Val = isEditing
-        ? Math.min(11, Math.max(0, Number(match.score1) || 0))
-        : (match.winningTeam === 1 ? defaultWin : defaultLose);
-      const s2Val = isEditing
-        ? Math.min(11, Math.max(0, Number(match.score2) || 0))
-        : (match.winningTeam === 2 ? defaultWin : defaultLose);
+      const s1Val = isEditing ? Math.min(11, Math.max(0, Number(match.score1) || 0)) : (match.winningTeam === 1 ? 11 : 7);
+      const s2Val = isEditing ? Math.min(11, Math.max(0, Number(match.score2) || 0)) : (match.winningTeam === 2 ? 11 : 7);
 
       s1Select.value = String(s1Val);
       s2Select.value = String(s2Val);
 
-      document.getElementById('postMatchTitle').textContent = isEditing
-        ? 'Edit Match Score'
-        : `Team ${match.winningTeam} Win — Record Score`;
-      document.getElementById('postMatchSubtitle').textContent = isEditing
-        ? 'Update 0–11 scores; winner and player stats recalculate automatically.'
-        : 'Enter 0–11 points for each team to save & rotate.';
-      document.getElementById('confirmPostMatchBtn').textContent = isEditing
-        ? 'Update Score'
-        : 'Save Match & Rotate';
+      document.getElementById('postMatchTitle').textContent = isEditing ? 'Edit Match Score' : `Team ${match.winningTeam} Win — Record Score`;
+      document.getElementById('confirmPostMatchBtn').textContent = isEditing ? 'Update Score' : 'Save Match & Rotate';
       document.getElementById('postMatchT1Names').textContent = match.team1Names.join(' & ') || 'Team 1';
       document.getElementById('postMatchT2Names').textContent = match.team2Names.join(' & ') || 'Team 2';
-
       document.getElementById('postMatchT1Badge').classList.toggle('hidden', match.winningTeam !== 1);
       document.getElementById('postMatchT2Badge').classList.toggle('hidden', match.winningTeam !== 2);
-
-      document.getElementById('postMatchTeam1Box').className =
-        'rounded-xl p-3 space-y-2 border ' +
-        (match.winningTeam === 1 ? 'border-emerald-400 bg-emerald-50/50' : 'border-blue-100 bg-[#F8FAFC]');
-      document.getElementById('postMatchTeam2Box').className =
-        'rounded-xl p-3 space-y-2 border ' +
-        (match.winningTeam === 2 ? 'border-emerald-400 bg-emerald-50/50' : 'border-blue-100 bg-[#F8FAFC]');
-
       modal.classList.remove('hidden');
     }
 
@@ -1416,67 +1278,76 @@
       document.getElementById('postMatchScoreModal')?.classList.add('hidden');
     }
 
+    function recordCourtWin(courtId, winningTeam) {
+      const state = getState();
+      const court = state.courts.find((c) => c.id === courtId);
+      if (!court) return;
+      const capturedElapsedSec =
+        court.running && court.startedAt
+          ? (court.elapsedSec || 0) + Math.floor((Date.now() - court.startedAt) / 1000)
+          : court.elapsedSec || 0;
+
+      pendingMatchResult = {
+        mode: appState.activeMode,
+        courtId,
+        winningTeam,
+        team1: [...court.team1],
+        team2: [...court.team2],
+        team1Names: court.team1.map((id) => getPlayer(id, state)?.name || 'TBD'),
+        team2Names: court.team2.map((id) => getPlayer(id, state)?.name || 'TBD'),
+        durationSec: capturedElapsedSec
+      };
+      openPostMatchScoreModal(pendingMatchResult);
+    }
+
+    function openEditMatchScoreModal(matchId) {
+      const state = getState();
+      const m = (state.matchHistory || []).find((item) => item.id === matchId);
+      if (!m) return;
+      editingMatchId = matchId;
+      pendingMatchResult = {
+        mode: appState.activeMode,
+        matchId,
+        winningTeam: m.winningTeam || (m.score2 > m.score1 ? 2 : 1),
+        team1: [...(m.team1 || [])],
+        team2: [...(m.team2 || [])],
+        team1Names: m.team1Names || ['Team 1'],
+        team2Names: m.team2Names || ['Team 2'],
+        durationSec: m.durationSec || 0,
+        score1: Number(m.score1) || 0,
+        score2: Number(m.score2) || 0
+      };
+      openPostMatchScoreModal(pendingMatchResult);
+    }
+
     function recalculateSessionStatsFromHistory(state, mode) {
       state.players.forEach((p) => {
-        p.gamesPlayed = 0;
-        p.streak = 0;
-        p.wins = 0;
-        p.losses = 0;
-        p.pointsFor = 0;
-        p.pointsAgainst = 0;
+        p.gamesPlayed = 0; p.streak = 0; p.wins = 0; p.losses = 0; p.pointsFor = 0; p.pointsAgainst = 0;
       });
       state.partnerHistory = {};
       state.opponentHistory = {};
 
-      const chrono = [...(state.matchHistory || [])].reverse();
-      chrono.forEach((m) => {
-        const t1 = m.team1 || [];
-        const t2 = m.team2 || [];
-        const s1 = Number(m.score1) || 0;
-        const s2 = Number(m.score2) || 0;
+      [...(state.matchHistory || [])].reverse().forEach((m) => {
+        const t1 = m.team1 || [], t2 = m.team2 || [];
+        const s1 = Number(m.score1) || 0, s2 = Number(m.score2) || 0;
         const winTeam = m.winningTeam === 2 ? 2 : 1;
         const winners = winTeam === 1 ? t1 : t2;
         const losers = winTeam === 1 ? t2 : t1;
-
         winners.forEach((id) => {
           const p = getPlayer(id, state);
           if (!p) return;
-          p.gamesPlayed = (Number(p.gamesPlayed) || 0) + 1;
-          p.streak = (Number(p.streak) || 0) + 1;
-          p.wins = (Number(p.wins) || 0) + 1;
-          p.pointsFor = (Number(p.pointsFor) || 0) + (winTeam === 1 ? s1 : s2);
-          p.pointsAgainst = (Number(p.pointsAgainst) || 0) + (winTeam === 1 ? s2 : s1);
+          p.gamesPlayed += 1; p.streak += 1; p.wins += 1;
+          p.pointsFor += winTeam === 1 ? s1 : s2;
+          p.pointsAgainst += winTeam === 1 ? s2 : s1;
         });
-
         losers.forEach((id) => {
           const p = getPlayer(id, state);
           if (!p) return;
-          p.gamesPlayed = (Number(p.gamesPlayed) || 0) + 1;
-          p.streak = 0;
-          p.losses = (Number(p.losses) || 0) + 1;
-          p.pointsFor = (Number(p.pointsFor) || 0) + (winTeam === 1 ? s2 : s1);
-          p.pointsAgainst = (Number(p.pointsAgainst) || 0) + (winTeam === 1 ? s1 : s2);
-        });
-
-        [
-          [t1[0], t1[1]],
-          [t2[0], t2[1]]
-        ].forEach(([a, b]) => {
-          if (a && b) {
-            const k = pairKey(a, b);
-            state.partnerHistory[k] = (state.partnerHistory[k] || 0) + 1;
-          }
-        });
-        t1.forEach((a) => {
-          t2.forEach((b) => {
-            if (a && b) {
-              const k = pairKey(a, b);
-              state.opponentHistory[k] = (state.opponentHistory[k] || 0) + 1;
-            }
-          });
+          p.gamesPlayed += 1; p.streak = 0; p.losses += 1;
+          p.pointsFor += winTeam === 1 ? s2 : s1;
+          p.pointsAgainst += winTeam === 1 ? s1 : s2;
         });
       });
-
       state.players.forEach((p) => upsertDirectoryMember(p, mode));
     }
 
@@ -1484,102 +1355,54 @@
       if (!pendingMatchResult) return;
       const match = pendingMatchResult;
       const state = getState(match.mode);
-
       const rawS1 = Math.min(11, Math.max(0, Number(document.getElementById('postMatchScore1Select').value) || 0));
       const rawS2 = Math.min(11, Math.max(0, Number(document.getElementById('postMatchScore2Select').value) || 0));
 
       if (match.matchId) {
         const existing = (state.matchHistory || []).find((m) => m.id === match.matchId);
-        if (!existing) {
-          closePostMatchScoreModal();
-          return;
-        }
-        let nextWinner = match.winningTeam;
-        if (rawS1 > rawS2) nextWinner = 1;
-        else if (rawS2 > rawS1) nextWinner = 2;
-
+        if (!existing) return closePostMatchScoreModal();
         existing.score1 = rawS1;
         existing.score2 = rawS2;
-        existing.winningTeam = nextWinner;
-
+        existing.winningTeam = rawS2 > rawS1 ? 2 : rawS1 > rawS2 ? 1 : match.winningTeam;
         recalculateSessionStatsFromHistory(state, match.mode);
         closePostMatchScoreModal();
         saveState();
         render();
-        showToast(`Updated ${existing.courtName} score to ${rawS1}–${rawS2} (Team ${nextWinner} Win).`, 'success');
+        showToast('Updated match score.', 'success');
         return;
       }
 
       const court = state.courts.find((c) => c.id === match.courtId);
-      if (!court) {
-        closePostMatchScoreModal();
-        return;
-      }
+      if (!court) return closePostMatchScoreModal();
 
       const winningTeam = match.winningTeam;
+      let score1 = rawS1, score2 = rawS2;
+      if (winningTeam === 1 && score1 <= score2) score1 = Math.min(11, Math.max(score2 + 1, 1));
+      if (winningTeam === 2 && score2 <= score1) score2 = Math.min(11, Math.max(score1 + 1, 1));
 
-      let score1 = rawS1;
-      let score2 = rawS2;
-      if (winningTeam === 1 && score1 <= score2) {
-        score1 = Math.min(11, Math.max(score2 + 1, 1));
-        if (score1 === score2) score2 = Math.max(0, score1 - 1);
-      } else if (winningTeam === 2 && score2 <= score1) {
-        score2 = Math.min(11, Math.max(score1 + 1, 1));
-        if (score2 === score1) score1 = Math.max(0, score2 - 1);
-      }
-
-      court.running = false;
-      court.startedAt = null;
-      court.elapsedSec = 0;
-
-      const t1 = [...match.team1];
-      const t2 = [...match.team2];
+      court.running = false; court.startedAt = null; court.elapsedSec = 0;
+      const t1 = [...match.team1], t2 = [...match.team2];
       const winners = winningTeam === 1 ? t1 : t2;
       const losers = winningTeam === 1 ? t2 : t1;
 
       winners.forEach((id) => {
         const p = getPlayer(id, state);
-        if (p) {
-          p.gamesPlayed = (Number(p.gamesPlayed) || 0) + 1;
-          p.streak = (Number(p.streak) || 0) + 1;
-          p.wins = (Number(p.wins) || 0) + 1;
-          p.pointsFor = (Number(p.pointsFor) || 0) + (winningTeam === 1 ? score1 : score2);
-          p.pointsAgainst = (Number(p.pointsAgainst) || 0) + (winningTeam === 1 ? score2 : score1);
-          upsertDirectoryMember(p, match.mode);
-        }
+        if (!p) return;
+        p.gamesPlayed += 1; p.streak += 1; p.wins += 1;
+        p.pointsFor += winningTeam === 1 ? score1 : score2;
+        p.pointsAgainst += winningTeam === 1 ? score2 : score1;
+        upsertDirectoryMember(p, match.mode);
       });
-
       losers.forEach((id) => {
         const p = getPlayer(id, state);
-        if (p) {
-          p.gamesPlayed = (Number(p.gamesPlayed) || 0) + 1;
-          p.streak = 0;
-          p.losses = (Number(p.losses) || 0) + 1;
-          p.pointsFor = (Number(p.pointsFor) || 0) + (winningTeam === 1 ? score2 : score1);
-          p.pointsAgainst = (Number(p.pointsAgainst) || 0) + (winningTeam === 1 ? score1 : score2);
-          upsertDirectoryMember(p, match.mode);
-        }
+        if (!p) return;
+        p.gamesPlayed += 1; p.streak = 0; p.losses += 1;
+        p.pointsFor += winningTeam === 1 ? score2 : score1;
+        p.pointsAgainst += winningTeam === 1 ? score1 : score2;
+        upsertDirectoryMember(p, match.mode);
       });
 
-      [
-        [t1[0], t1[1]],
-        [t2[0], t2[1]]
-      ].forEach(([a, b]) => {
-        if (a && b) {
-          const k = pairKey(a, b);
-          state.partnerHistory[k] = (state.partnerHistory[k] || 0) + 1;
-        }
-      });
-      t1.forEach((a) => {
-        t2.forEach((b) => {
-          if (a && b) {
-            const k = pairKey(a, b);
-            state.opponentHistory[k] = (state.opponentHistory[k] || 0) + 1;
-          }
-        });
-      });
-
-      state.matchHistory.unshift({
+      const matchRecord = {
         id: 'm_' + Date.now().toString(36),
         courtName: court.name,
         winningTeam,
@@ -1591,7 +1414,8 @@
         team2Names: match.team2Names,
         durationSec: match.durationSec || 0,
         recordedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
+      };
+      state.matchHistory.unshift(matchRecord);
 
       const allPlayed = [...t1, ...t2].filter(Boolean);
       allPlayed.forEach((id) => {
@@ -1599,34 +1423,9 @@
         state.waitOrder.push(id);
       });
 
-      if (state.rotation === 'winner_stays_max2') {
-        const stayIds = winners.filter((id) => (getPlayer(id, state)?.streak || 0) <= 2);
-        const leaveIds = allPlayed.filter((id) => !stayIds.includes(id));
-        if (winningTeam === 1) {
-          court.team1 = [stayIds[0] || null, stayIds[1] || null];
-          court.team2 = [null, null];
-        } else {
-          court.team1 = [null, null];
-          court.team2 = [stayIds[0] || null, stayIds[1] || null];
-        }
-        state.queue.push(...leaveIds);
-      } else {
-        court.team1 = [null, null];
-        court.team2 = [null, null];
-        state.queue.push(...allPlayed);
-      }
-
-      (state.lockedPartners || []).forEach(([a, b]) => {
-        const aOnCourt = court.team1.includes(a) || court.team2.includes(a);
-        const bOnCourt = court.team1.includes(b) || court.team2.includes(b);
-        if (aOnCourt !== bOnCourt) {
-          court.team1 = court.team1.map((id) => (id === a || id === b ? null : id));
-          court.team2 = court.team2.map((id) => (id === a || id === b ? null : id));
-        }
-      });
-
-      court.score1 = 11;
-      court.score2 = 7;
+      court.team1 = [null, null];
+      court.team2 = [null, null];
+      state.queue.push(...allPlayed);
       autoFillOpenCourts(state);
       closePostMatchScoreModal();
       saveState();
@@ -1638,687 +1437,203 @@
       return [...(state.players || [])].sort((a, b) => {
         const winsDiff = (Number(b.wins) || 0) - (Number(a.wins) || 0);
         if (winsDiff !== 0) return winsDiff;
-        const gpA = Number(a.gamesPlayed) || 0;
-        const gpB = Number(b.gamesPlayed) || 0;
+        const gpA = Number(a.gamesPlayed) || 0, gpB = Number(b.gamesPlayed) || 0;
         const wrA = gpA > 0 ? (Number(a.wins) || 0) / gpA : 0;
         const wrB = gpB > 0 ? (Number(b.wins) || 0) / gpB : 0;
         if (wrB !== wrA) return wrB - wrA;
-        const diffA = (Number(a.pointsFor) || 0) - (Number(a.pointsAgainst) || 0);
-        const diffB = (Number(b.pointsFor) || 0) - (Number(b.pointsAgainst) || 0);
-        if (diffB !== diffA) return diffB - diffA;
-        return String(a.name || '').localeCompare(String(b.name || ''));
+        return ((Number(b.pointsFor) || 0) - (Number(b.pointsAgainst) || 0)) - ((Number(a.pointsFor) || 0) - (Number(a.pointsAgainst) || 0));
       });
     }
 
-    function getPlayerInitials(name) {
-      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-      if (!parts.length) return '—';
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-
-    function renderTopThreePodiumModal() {
-      const modal = document.getElementById('topThreePodiumModal');
-      const grid = document.getElementById('topThreePodiumGrid');
-      if (!modal || !grid) return;
-
+    function buildSessionNoteText(mode = appState.activeMode) {
       const op = getActiveOpenPlay();
-      const state = getState();
-      const ranked = getRankedPlayers(state);
-      const modeLabel = appState.activeMode === 'dupr_only' ? 'DUPR Only' : 'Casual';
-
-      document.getElementById('podiumSessionTitle').textContent = `Top 3 — ${op.title}`;
-      document.getElementById('podiumSessionSubtitle').textContent =
-        `${modeLabel} · ${state.matchHistory.length} matches played`;
-
-      const slots = [
-        {
-          rank: 2,
-          player: ranked[1] || null,
-          avatarRing: 'bg-indigo-500 text-white ring-4 ring-indigo-200/70',
-          badgeBg: 'bg-indigo-600 text-white',
-          pedestalClass: 'h-24 bg-gradient-to-b from-slate-100 to-slate-300 text-[#0F2544]',
-          wrapperClass: 'order-1'
-        },
-        {
-          rank: 1,
-          player: ranked[0] || null,
-          avatarRing: 'bg-amber-400 text-[#0F2544] ring-4 ring-amber-200/90 scale-105',
-          badgeBg: 'bg-amber-500 text-white',
-          pedestalClass: 'h-36 bg-gradient-to-b from-amber-300 to-amber-500 text-[#0F2544]',
-          wrapperClass: 'order-2'
-        },
-        {
-          rank: 3,
-          player: ranked[2] || null,
-          avatarRing: 'bg-sky-500 text-white ring-4 ring-sky-200/70',
-          badgeBg: 'bg-sky-700 text-white',
-          pedestalClass: 'h-20 bg-gradient-to-b from-blue-200 to-blue-400 text-[#0F2544]',
-          wrapperClass: 'order-3'
-        }
+      const state = getState(mode);
+      const lines = [
+        `Dipolog Pickleball Club — Session Note`,
+        `Open Play: ${op.title} (${mode === 'dupr_only' ? 'DUPR Only' : 'Casual'})`,
+        `Generated: ${new Date().toLocaleString()}`,
+        `Players: ${state.players.length} | Matches: ${state.matchHistory.length}`,
+        ``,
+        `--- Rankings ---`,
+        ...getRankedPlayers(state).map((p, i) => `${i + 1}. ${p.name} — ${p.wins || 0}W-${p.losses || 0}L (${p.gamesPlayed || 0} GP)`),
+        ``,
+        `--- Matches ---`,
+        ...[...state.matchHistory].reverse().map((m, i) => `${i + 1}. ${m.courtName}: ${m.team1Names.join(' & ')} ${m.score1}–${m.score2} ${m.team2Names.join(' & ')}`)
       ];
-
-      grid.innerHTML = slots
-        .map((slot) => {
-          const p = slot.player;
-          const wins = p ? Number(p.wins) || 0 : 0;
-          const gp = p ? Number(p.gamesPlayed) || 0 : 0;
-          const wr = gp > 0 ? Math.round((wins / gp) * 100) : 0;
-          const initials = p ? getPlayerInitials(p.name) : '—';
-          const nameText = p ? escapeHtml(p.name) : 'No player';
-
-          return `
-            <div class="flex flex-col items-center text-center ${slot.wrapperClass}">
-              ${
-                slot.rank === 1
-                  ? `<div class="text-xl leading-none mb-1" aria-hidden="true">👑</div>`
-                  : `<div class="h-6"></div>`
-              }
-              <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center font-black text-base sm:text-lg shadow-lg ${slot.avatarRing}">
-                ${escapeHtml(initials)}
-                <span class="absolute -bottom-1.5 w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shadow ${slot.badgeBg}">
-                  ${slot.rank}
-                </span>
-              </div>
-              <div class="mt-2.5 text-xs sm:text-sm font-extrabold text-white truncate max-w-full px-1">
-                ${nameText}
-              </div>
-              <div class="text-[10px] sm:text-[11px] font-bold text-blue-100 tabular-nums mb-2">
-                ${p ? `${wins}W · ${wr}%` : '—'}
-              </div>
-              <div class="w-full rounded-t-2xl flex items-center justify-center font-black text-2xl sm:text-3xl shadow-inner ${slot.pedestalClass}">
-                ${slot.rank}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      modal.classList.remove('hidden');
+      return lines.join('\n');
     }
 
-    function openEndSessionFlow() {
-      renderTopThreePodiumModal();
+    function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function openEndSessionExportModal() {
-      document.getElementById('topThreePodiumModal')?.classList.add('hidden');
-      document.getElementById('endSessionPreview').value = buildSessionNoteText();
-      endModal.classList.remove('hidden');
+    function setActiveTab(tabName) {
+      activeTab = ['courts', 'scores', 'roster', 'directory'].includes(tabName) ? tabName : 'courts';
+      document.querySelectorAll('.workspace-tab').forEach((btn) => {
+        const current = btn.dataset.tab === activeTab;
+        btn.className = 'workspace-tab px-3.5 py-2 rounded-xl text-xs transition ' + (current ? 'font-extrabold bg-[#0F2544] text-white shadow-xs' : 'font-bold text-slate-600 hover:bg-[#F3F8FF] hover:text-[#0F2544]');
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const current = btn.dataset.mobileTab === activeTab;
+        btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] transition ' + (current ? 'font-extrabold text-[#0F2544] bg-[#F3F8FF]' : 'font-semibold text-slate-500');
+      });
+      const courtsCol = document.getElementById('tabPanelCourts');
+      const sidebarCol = document.getElementById('tabPanelSidebar');
+      if (activeTab === 'courts') {
+        courtsCol?.classList.remove('hidden', 'lg:col-span-12'); courtsCol?.classList.add('lg:col-span-8');
+        sidebarCol?.classList.remove('hidden', 'lg:col-span-12'); sidebarCol?.classList.add('lg:col-span-4');
+        document.querySelectorAll('[data-tab-card]').forEach((card) => card.classList.toggle('hidden', card.dataset.tabCard === 'scores'));
+      } else if (activeTab === 'scores') {
+        courtsCol?.classList.remove('hidden', 'lg:col-span-8'); courtsCol?.classList.add('lg:col-span-12');
+        sidebarCol?.classList.add('hidden');
+        document.querySelectorAll('[data-tab-card]').forEach((card) => card.classList.toggle('hidden', card.dataset.tabCard !== 'scores'));
+      } else {
+        courtsCol?.classList.add('hidden');
+        sidebarCol?.classList.remove('hidden', 'lg:col-span-4'); sidebarCol?.classList.add('lg:col-span-12');
+        document.querySelectorAll('[data-tab-card]').forEach((card) => card.classList.toggle('hidden', card.dataset.tabCard !== activeTab));
+      }
     }
 
     function renderCourtFilterPills(state) {
       const pillsEl = document.getElementById('courtFilterPills');
       if (!pillsEl) return;
-
       const courts = state.courts || [];
-      if (courtFilter !== 'all' && !courts.some((c) => c.id === courtFilter)) {
-        courtFilter = 'all';
-      }
-
-      const allPill = `
-        <button type="button" onclick="setCourtFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition border ${
-          courtFilter === 'all'
-            ? 'bg-[#0F2544] text-white border-[#0F2544]'
-            : 'bg-white text-slate-700 border-blue-200 hover:bg-[#F3F8FF]'
-        }">
-          All ${courts.length}
-        </button>
-      `;
-
-      const courtPills = courts
-        .map((c) => {
-          const isSelected = courtFilter === c.id;
-          const statusLabel = c.running ? `${c.score1 ?? 0}–${c.score2 ?? 0}` : 'OPEN';
-          return `
-            <button type="button" onclick="setCourtFilter('${c.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition border ${
-              isSelected
-                ? 'bg-[#0A6CFF] text-white border-[#0A6CFF]'
-                : 'bg-white text-slate-700 border-blue-200 hover:bg-[#F3F8FF]'
-            }">
-              <span>${escapeHtml(c.name)}</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
-                isSelected
-                  ? 'bg-white/20 text-white'
-                  : c.running
-                    ? 'bg-blue-50 text-[#0A6CFF]'
-                    : 'bg-emerald-50 text-emerald-700'
-              }">${escapeHtml(statusLabel)}</span>
-            </button>
-          `;
-        })
-        .join('');
-
-      pillsEl.innerHTML = allPill + courtPills;
+      if (courtFilter !== 'all' && !courts.some((c) => c.id === courtFilter)) courtFilter = 'all';
+      pillsEl.innerHTML =
+        `<button type="button" onclick="setCourtFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition border ${courtFilter === 'all' ? 'bg-[#0F2544] text-white border-[#0F2544]' : 'bg-white text-slate-700 border-blue-200'}">All ${courts.length}</button>` +
+        courts.map((c) => `<button type="button" onclick="setCourtFilter('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition border ${courtFilter === c.id ? 'bg-[#0A6CFF] text-white border-[#0A6CFF]' : 'bg-white text-slate-700 border-blue-200'}">${escapeHtml(c.name)}</button>`).join('');
     }
 
     function renderCourts() {
       const state = getState();
       const grid = document.getElementById('courtsGrid');
       const isDupr = appState.activeMode === 'dupr_only';
-
       document.getElementById('courtsSectionTitle').textContent = isDupr ? 'DUPR Rated Courts' : 'Casual Live Courts';
       document.getElementById('courtsModeBadge').textContent = isDupr ? 'DUPR ONLY' : 'NO DUPR';
       document.getElementById('duprExtraInputs').classList.toggle('hidden', !isDupr);
-
-      const assigned = getAssignedIds(state);
       const activeCount = state.courts.filter((c) => c.running).length;
-      const openCount = Math.max(0, state.courts.length - activeCount);
-      document.getElementById('poolStatusBadge').textContent =
-        `${activeCount} active · ${openCount} open · ${state.players.length} checked-in · ${state.queue.length} waiting`;
-
+      document.getElementById('poolStatusBadge').textContent = `${activeCount} active · ${Math.max(0, state.courts.length - activeCount)} open · ${state.players.length} checked-in · ${state.queue.length} waiting`;
       renderCourtFilterPills(state);
+      const visibleCourts = courtFilter === 'all' ? state.courts : state.courts.filter((c) => c.id === courtFilter);
 
-      const visibleCourts =
-        courtFilter === 'all' ? state.courts : state.courts.filter((c) => c.id === courtFilter);
-
-      grid.innerHTML = visibleCourts
-        .map((court) => {
-          const allFour = [...court.team1, ...court.team2].every(Boolean);
-          const liveSec =
-            court.running && court.startedAt
-              ? court.elapsedSec + Math.floor((Date.now() - court.startedAt) / 1000)
-              : court.elapsedSec || 0;
-
-          const renderSlot = (team, idx) => {
-            const pid = court[team][idx];
-            const player = pid ? getPlayer(pid, state) : null;
-            const options = state.players
-              .map((p) => {
-                const selected = p.id === pid ? 'selected' : '';
-                const label = isDupr
-                  ? `${p.name} (${Number(p.rating).toFixed(2)})`
-                  : `${p.name} (${Number(p.rating).toFixed(1)}★)`;
-                return `<option value="${p.id}" ${selected}>${escapeHtml(label)}</option>`;
-              })
-              .join('');
-
-            return `
-              <div class="flex items-center justify-between gap-1 py-0.5">
-                <select onchange="assignPlayerToCourtSlot('${court.id}', '${team}', ${idx}, this.value)" class="court-slot-select flex-1 min-w-0 text-sm font-extrabold ${player ? 'text-white' : 'text-white/65 font-semibold'}">
-                  <option value="" class="text-[#0F2544]">— Open slot —</option>
-                  ${options}
-                </select>
-                ${
-                  player
-                    ? `<button type="button" onclick="assignPlayerToCourtSlot('${court.id}', '${team}', ${idx}, '')" class="text-white/65 hover:text-white text-xs font-bold px-1 shrink-0" title="Remove from court">✕</button>`
-                    : ''
-                }
-              </div>
-            `;
-          };
-
-          const s1 = Math.min(11, Math.max(0, Number(court.score1) || 0));
-          const s2 = Math.min(11, Math.max(0, Number(court.score2) || 0));
-          const canScore = court.running || court.elapsedSec > 0 || allFour;
-
-          return `
-            <div class="rounded-2xl border ${court.running ? 'border-[#0A6CFF] ring-2 ring-blue-100' : 'border-blue-100'} bg-[#F8FAFC] p-4 space-y-3 shadow-xs overflow-hidden">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full ${court.running ? 'bg-emerald-500 animate-pulse' : 'bg-blue-400'}"></span>
-                  <span class="text-sm font-extrabold text-[#0F2544]">${escapeHtml(court.name)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                    court.running ? 'bg-blue-100 text-[#0A6CFF]' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  }">
-                    ${court.running ? 'Playing' : 'Open'}
-                  </span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span data-court-timer="${court.id}" class="text-xs font-extrabold text-slate-600 tabular-nums">
-                    ${formatTimer(liveSec)}
-                  </span>
-                  <button type="button" onclick="toggleCourtPlay('${court.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
-                    court.running
-                      ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                      : allFour
-                        ? 'bg-[#0A6CFF] hover:bg-blue-600 text-white'
-                        : 'bg-slate-200 text-slate-500'
-                  }">
-                    ${court.running ? '⏸ Pause' : '▶ Start'}
-                  </button>
-                  <button type="button" onclick="removeCourt('${court.id}')" class="text-xs font-bold text-rose-500 hover:text-rose-700 px-1" title="Remove court">
-                    ✕
-                  </button>
-                </div>
-              </div>
-
-              <!-- Reference-inspired Court Grid Scoreboard -->
-              <div class="rounded-2xl overflow-hidden border border-[#0F2544]/20 grid grid-cols-2 court-scoreboard-grid shadow-xs">
-                <div class="bg-[#0F2544]/95 text-white p-3.5 flex flex-col justify-between gap-3 border-r border-white/20">
-                  <div class="space-y-1">
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200">
-                      Team 1 ${court.running ? '· Serving' : ''}
-                    </div>
-                    ${renderSlot('team1', 0)}
-                    ${renderSlot('team1', 1)}
-                  </div>
-                  <button type="button" ${canScore ? '' : 'disabled'} onclick="recordCourtWin('${court.id}', 1)" class="w-full py-2 px-2.5 rounded-xl text-xs font-extrabold transition ${
-                    canScore
-                      ? 'bg-white text-[#0F2544] hover:bg-blue-50 shadow-xs'
-                      : 'bg-white/15 text-white/50 cursor-not-allowed'
-                  }">
-                    🏆 Team 1 Win
-                  </button>
-                </div>
-
-                <div class="bg-[#0A6CFF]/95 text-white p-3.5 flex flex-col justify-between gap-3">
-                  <div class="space-y-1">
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-100">
-                      Team 2
-                    </div>
-                    ${renderSlot('team2', 0)}
-                    ${renderSlot('team2', 1)}
-                  </div>
-                  <button type="button" ${canScore ? '' : 'disabled'} onclick="recordCourtWin('${court.id}', 2)" class="w-full py-2 px-2.5 rounded-xl text-xs font-extrabold transition ${
-                    canScore
-                      ? 'bg-white text-[#0F2544] hover:bg-blue-50 shadow-xs'
-                      : 'bg-white/15 text-white/50 cursor-not-allowed'
-                  }">
-                    🏆 Team 2 Win
-                  </button>
-                </div>
-              </div>
-
-              <div class="text-center text-[11px] font-medium text-slate-500">
-                Pick a winner first, then select 0–11 score to rotate
-              </div>
-
-              <div class="grid grid-cols-1 gap-2">
-                <button type="button" ${state.matchHistory.length ? '' : 'disabled'} onclick="openEditMatchScoreModal('${state.matchHistory[0]?.id || ''}')" class="py-2 px-3 rounded-xl text-xs font-bold border border-blue-200 transition ${
-                  state.matchHistory.length
-                    ? 'bg-white hover:bg-[#F3F8FF] text-[#0F2544]'
-                    : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                }">
-                  Edit last match
-                </button>
+      grid.innerHTML = visibleCourts.map((court) => {
+        const allFour = [...court.team1, ...court.team2].every(Boolean);
+        const liveSec = court.running && court.startedAt ? court.elapsedSec + Math.floor((Date.now() - court.startedAt) / 1000) : court.elapsedSec || 0;
+        const renderSlot = (team, idx) => {
+          const pid = court[team][idx];
+          const options = state.players.map((p) => `<option value="${p.id}" ${p.id === pid ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+          return `<div class="flex items-center justify-between gap-1 py-0.5"><select onchange="assignPlayerToCourtSlot('${court.id}', '${team}', ${idx}, this.value)" class="court-slot-select flex-1 min-w-0 text-sm font-extrabold ${pid ? 'text-white' : 'text-white/65 font-semibold'}"><option value="" class="text-[#0F2544]">— Open slot —</option>${options}</select>${pid ? `<button type="button" onclick="assignPlayerToCourtSlot('${court.id}', '${team}', ${idx}, '')" class="text-white/65 hover:text-white text-xs font-bold px-1">✕</button>` : ''}</div>`;
+        };
+        const canScore = court.running || court.elapsedSec > 0 || allFour;
+        return `
+          <div class="rounded-2xl border ${court.running ? 'border-[#0A6CFF] ring-2 ring-blue-100' : 'border-blue-100'} bg-[#F8FAFC] p-4 space-y-3 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${court.running ? 'bg-emerald-500 animate-pulse' : 'bg-blue-400'}"></span><span class="text-sm font-extrabold text-[#0F2544]">${escapeHtml(court.name)}</span></div>
+              <div class="flex items-center gap-2">
+                <span data-court-timer="${court.id}" class="text-xs font-extrabold text-slate-600 tabular-nums">${formatTimer(liveSec)}</span>
+                <button type="button" onclick="toggleCourtPlay('${court.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${court.running ? 'bg-amber-500 text-white' : allFour ? 'bg-[#0A6CFF] text-white' : 'bg-slate-200 text-slate-500'}">${court.running ? '⏸ Pause' : '▶ Start'}</button>
+                <button type="button" onclick="removeCourt('${court.id}')" class="text-xs font-bold text-rose-500 px-1">✕</button>
               </div>
             </div>
-          `;
-        })
-        .join('');
+            <div class="rounded-2xl overflow-hidden border border-[#0F2544]/20 grid grid-cols-2 court-scoreboard-grid">
+              <div class="bg-[#0F2544]/95 text-white p-3.5 flex flex-col justify-between gap-3 border-r border-white/20">
+                <div class="space-y-1"><div class="text-[10px] font-extrabold uppercase text-blue-200">Team 1</div>${renderSlot('team1', 0)}${renderSlot('team1', 1)}</div>
+                <button type="button" ${canScore ? '' : 'disabled'} onclick="recordCourtWin('${court.id}', 1)" class="w-full py-2 px-2.5 rounded-xl text-xs font-extrabold ${canScore ? 'bg-white text-[#0F2544]' : 'bg-white/15 text-white/50'}">🏆 Team 1 Win</button>
+              </div>
+              <div class="bg-[#0A6CFF]/95 text-white p-3.5 flex flex-col justify-between gap-3">
+                <div class="space-y-1"><div class="text-[10px] font-extrabold uppercase text-blue-100">Team 2</div>${renderSlot('team2', 0)}${renderSlot('team2', 1)}</div>
+                <button type="button" ${canScore ? '' : 'disabled'} onclick="recordCourtWin('${court.id}', 2)" class="w-full py-2 px-2.5 rounded-xl text-xs font-extrabold ${canScore ? 'bg-white text-[#0F2544]' : 'bg-white/15 text-white/50'}">🏆 Team 2 Win</button>
+              </div>
+            </div>
+            <button type="button" ${state.matchHistory.length ? '' : 'disabled'} onclick="openEditMatchScoreModal('${state.matchHistory[0]?.id || ''}')" class="w-full py-2 px-3 rounded-xl text-xs font-bold border border-blue-200 ${state.matchHistory.length ? 'bg-white text-[#0F2544]' : 'bg-slate-100 text-slate-400'}">Edit last match</button>
+          </div>`;
+      }).join('');
     }
 
     function renderQueue() {
       const state = getState();
       const list = document.getElementById('queueList');
-      const countBadge = document.getElementById('queueCountBadge');
-      if (!list || !countBadge) return;
-
-      countBadge.textContent = `${state.queue.length} waiting`;
-
+      document.getElementById('queueCountBadge').textContent = `${state.queue.length} waiting`;
       if (!state.queue.length) {
         list.innerHTML = `<p class="text-xs text-slate-400 italic">No players waiting in queue.</p>`;
         return;
       }
-
-      const ordered = [...state.queue].sort((a, b) => {
-        const pa = getPlayer(a, state);
-        const pb = getPlayer(b, state);
-        const gpDiff = (Number(pa?.gamesPlayed) || 0) - (Number(pb?.gamesPlayed) || 0);
-        if (gpDiff !== 0) return gpDiff;
-        return (state.waitOrder || []).indexOf(a) - (state.waitOrder || []).indexOf(b);
-      });
-
-      let t1Ids = [null, null];
-      let t2Ids = [null, null];
-      let upNextIds = [];
-
-      if (ordered.length >= 4) {
-        const stack = state.rotation === 'stacking_no_repeat' ? buildBestStackingFour(state, ordered) : null;
-        if (stack) {
-          t1Ids = [...stack.team1];
-          t2Ids = [...stack.team2];
-        } else {
-          t1Ids = [ordered[0] || null, ordered[2] || null];
-          t2Ids = [ordered[1] || null, ordered[3] || null];
-        }
-        upNextIds = [t1Ids[0], t2Ids[0], t1Ids[1], t2Ids[1]].filter(Boolean);
-      } else {
-        t1Ids = [ordered[0] || null, ordered[2] || null];
-        t2Ids = [ordered[1] || null, ordered[3] || null];
-        upNextIds = ordered.slice(0, 4);
-      }
-
-      const courtOpts = state.courts
-        .map((c, idx) => `<option value="${c.id}">C${idx + 1}</option>`)
-        .join('');
-
-      const renderMatchupSlot = (playerId, rankNum, highlightBorder = false) => {
-        if (!playerId) {
-          return `
-            <div class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-400">
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-[11px] font-extrabold flex items-center justify-center shrink-0">${rankNum}</span>
-                <span class="italic">Open slot</span>
-              </div>
-            </div>
-          `;
-        }
-        const p = getPlayer(playerId, state);
-        if (!p) return '';
-        const lockedPartnerId = getLockedPartnerId(p.id, state);
-        const lockedName = lockedPartnerId ? getPlayer(lockedPartnerId, state)?.name : '';
-        const badgeStyle = highlightBorder
-          ? 'bg-[#0A6CFF] text-white ring-2 ring-blue-200'
-          : 'bg-blue-100 text-[#0F2544]';
-
-        return `
-          <div class="flex items-center justify-between gap-2 rounded-xl ${highlightBorder ? 'border-2 border-[#0A6CFF]' : 'border border-blue-100'} bg-white px-3 py-2 text-xs shadow-2xs">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-6 h-6 rounded-full ${badgeStyle} text-[11px] font-extrabold flex items-center justify-center shrink-0 tabular-nums">${rankNum}</span>
-              <div class="min-w-0">
-                <div class="font-bold text-[#0F2544] truncate">
-                  ${escapeHtml(p.name)}
-                  ${lockedName ? `<span class="ml-1 text-[10px] font-semibold text-[#0A6CFF]">🔒 ${escapeHtml(lockedName)}</span>` : ''}
-                </div>
-                <div class="text-[10px] text-slate-500">${p.gamesPlayed || 0} GP · ${p.wins || 0}W-${p.losses || 0}L</div>
-              </div>
-            </div>
-            <select onchange="quickAssignQueuePlayer('${p.id}', this.value); this.value='';" class="rounded-lg border border-blue-200 bg-[#F3F8FF] px-1.5 py-1 text-[10px] font-bold text-[#0A6CFF] shrink-0" title="Send to court">
-              <option value="">To Court</option>
-              ${courtOpts}
-            </select>
-          </div>
-        `;
-      };
-
-      const waitingIds = ordered.filter((id) => !upNextIds.includes(id));
-
-      list.innerHTML = `
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2544]">UP NEXT</div>
-          <div class="rounded-2xl border border-blue-200 bg-[#F3F8FF]/70 overflow-hidden">
-            <div class="grid grid-cols-2 border-b border-blue-200">
-              <div class="bg-[#0F2544] text-white px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider">
-                TEAM 1
-              </div>
-              <div class="bg-[#0A6CFF] text-white px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider border-l border-blue-300/40">
-                TEAM 2
-              </div>
-            </div>
-            <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="space-y-2">
-                ${renderMatchupSlot(t1Ids[0], 1, false)}
-                ${renderMatchupSlot(t1Ids[1], 3, false)}
-              </div>
-              <div class="space-y-2">
-                ${renderMatchupSlot(t2Ids[0], 2, true)}
-                ${renderMatchupSlot(t2Ids[1], 4, false)}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2544]">
-            WAITING (${waitingIds.length})
-          </div>
-          ${
-            waitingIds.length
-              ? `<div class="space-y-1.5">
-                  ${waitingIds
-                    .map((id, idx) => {
-                      const p = getPlayer(id, state);
-                      if (!p) return '';
-                      return `
-                        <div class="flex items-center justify-between gap-2 rounded-xl border border-blue-100 bg-white px-3 py-2 text-xs">
-                          <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-6 h-6 rounded-full bg-blue-50 border border-blue-200 text-[#0A6CFF] text-[11px] font-extrabold flex items-center justify-center shrink-0 tabular-nums">${upNextIds.length + idx + 1}</span>
-                            <span class="font-bold text-[#0F2544] truncate">${escapeHtml(p.name)}</span>
-                            <span class="text-[10px] font-semibold text-slate-500">${p.gamesPlayed || 0} GP</span>
-                          </div>
-                          <select onchange="quickAssignQueuePlayer('${p.id}', this.value); this.value='';" class="rounded-lg border border-blue-200 bg-[#F3F8FF] px-1.5 py-1 text-[10px] font-bold text-[#0A6CFF] shrink-0" title="Send to court">
-                            <option value="">To Court</option>
-                            ${courtOpts}
-                          </select>
-                        </div>
-                      `;
-                    })
-                    .join('')}
-                </div>`
-              : `<p class="text-xs text-slate-400 italic">No additional players waiting.</p>`
-          }
-        </div>
-      `;
+      list.innerHTML = `<div class="flex flex-wrap gap-2">${state.queue.map((id, i) => {
+        const p = getPlayer(id, state);
+        return p ? `<span class="px-3 py-1.5 rounded-xl bg-[#F3F8FF] border border-blue-200 text-xs font-bold text-[#0F2544]">${i + 1}. ${escapeHtml(p.name)} (${p.gamesPlayed || 0} GP)</span>` : '';
+      }).join('')}</div>`;
     }
 
     function renderRoster() {
       const state = getState();
       const list = document.getElementById('rosterList');
       document.getElementById('rosterCountLabel').textContent = `${state.players.length} players`;
-
-      if (!state.players.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">No players in this session yet.</p>`;
-        return;
-      }
-
-      list.innerHTML = state.players
-        .map((p) => {
-          const ratingLabel =
-            appState.activeMode === 'dupr_only'
-              ? `${Number(p.rating).toFixed(2)} DUPR`
-              : `${Number(p.rating).toFixed(1)}★`;
-          const partnerId = getLockedPartnerId(p.id, state);
-          const partnerName = partnerId ? getPlayer(partnerId, state)?.name : '';
-          return `
-            <div class="flex items-center justify-between gap-2 rounded-xl border border-blue-100 bg-[#F8FAFC] px-3 py-2 text-xs">
-              <div class="min-w-0">
-                <div class="font-bold text-[#0F2544] truncate">
-                  ${escapeHtml(p.name)}
-                  ${partnerName ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">🔒 ${escapeHtml(partnerName)}</span>` : ''}
-                </div>
-                <div class="text-[10px] text-slate-500">${ratingLabel} · ${p.wins || 0}W-${p.losses || 0}L</div>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="adjustGp('${p.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold hover:bg-slate-100">-</button>
-                <span class="px-1.5 text-[11px] font-extrabold text-[#0A6CFF] tabular-nums">${p.gamesPlayed || 0} GP</span>
-                <button type="button" onclick="adjustGp('${p.id}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold hover:bg-slate-100">+</button>
-                <button type="button" onclick="removeSessionPlayer('${p.id}')" class="ml-1 text-slate-400 hover:text-rose-600 font-bold">✕</button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
+      list.innerHTML = state.players.length ? state.players.map((p) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-blue-100 bg-[#F8FAFC] px-3 py-2 text-xs">
+          <div class="font-bold text-[#0F2544] truncate">${escapeHtml(p.name)} <span class="text-[10px] text-slate-500 font-semibold">${p.wins || 0}W-${p.losses || 0}L</span></div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="adjustGp('${p.id}', -1)" class="w-6 h-6 rounded-lg bg-white border font-bold">-</button>
+            <span class="px-1.5 text-[11px] font-extrabold text-[#0A6CFF]">${p.gamesPlayed || 0} GP</span>
+            <button type="button" onclick="adjustGp('${p.id}', 1)" class="w-6 h-6 rounded-lg bg-white border font-bold">+</button>
+            <button type="button" onclick="removeSessionPlayer('${p.id}')" class="ml-1 text-slate-400 hover:text-rose-600 font-bold">✕</button>
+          </div>
+        </div>`).join('') : `<p class="text-xs text-slate-400 italic text-center py-3">No players in this session yet.</p>`;
     }
 
     function renderLockedPartners() {
       const state = getState();
       const pairs = state.lockedPartners || [];
-      const countEl = document.getElementById('lockedPairsCountLabel');
-      const listEl = document.getElementById('lockedPartnersList');
-      const selA = document.getElementById('lockPartnerA');
-      const selB = document.getElementById('lockPartnerB');
-      if (!countEl || !listEl || !selA || !selB) return;
-
-      countEl.textContent = `${pairs.length} ${pairs.length === 1 ? 'pair' : 'pairs'}`;
-
-      const prevA = selA.value;
-      const prevB = selB.value;
-      const opts = `<option value="">Select player</option>` +
-        (state.players || [])
-          .map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`)
-          .join('');
-      selA.innerHTML = opts;
-      selB.innerHTML = opts;
-      if (prevA) selA.value = prevA;
-      if (prevB) selB.value = prevB;
-
-      if (!pairs.length) {
-        listEl.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-1">No locked partner pairs yet.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = pairs
-        .map(([a, b], idx) => {
-          const pA = getPlayer(a, state);
-          const pB = getPlayer(b, state);
-          if (!pA || !pB) return '';
-          return `
-            <div class="flex items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-1.5 text-xs">
-              <span class="font-bold text-[#0F2544] truncate">🔒 ${escapeHtml(pA.name)} &amp; ${escapeHtml(pB.name)}</span>
-              <button type="button" onclick="unlockPartnerPair(${idx})" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">
-                Unlock
-              </button>
-            </div>
-          `;
-        })
-        .join('');
+      document.getElementById('lockedPairsCountLabel').textContent = `${pairs.length} pairs`;
+      const opts = `<option value="">Select player</option>` + state.players.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      const selA = document.getElementById('lockPartnerA'), selB = document.getElementById('lockPartnerB');
+      const prevA = selA.value, prevB = selB.value;
+      selA.innerHTML = opts; selB.innerHTML = opts;
+      if (prevA) selA.value = prevA; if (prevB) selB.value = prevB;
+      document.getElementById('lockedPartnersList').innerHTML = pairs.length ? pairs.map(([a, b], idx) => `
+        <div class="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-1.5 text-xs">
+          <span class="font-bold text-[#0F2544]">🔒 ${escapeHtml(getPlayer(a, state)?.name || '')} &amp; ${escapeHtml(getPlayer(b, state)?.name || '')}</span>
+          <button type="button" onclick="unlockPartnerPair(${idx})" class="text-[11px] font-bold text-rose-600">Unlock</button>
+        </div>`).join('') : `<p class="text-[11px] text-slate-400 italic text-center py-1">No locked partner pairs yet.</p>`;
     }
 
     function renderRankings() {
-      const state = getState();
-      const listEl = document.getElementById('rankingsList');
-      const countEl = document.getElementById('rankingsCountLabel');
-      if (!listEl || !countEl) return;
-
-      const ranked = getRankedPlayers(state);
-      countEl.textContent = `${ranked.length} ranked`;
-
-      if (!ranked.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 italic py-3 text-center">No players to rank yet.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = ranked
-        .map((p, idx) => {
-          const wins = Number(p.wins) || 0;
-          const losses = Number(p.losses) || 0;
-          const gp = Number(p.gamesPlayed) || 0;
-          const winRate = gp > 0 ? Math.round((wins / gp) * 100) : 0;
-          const diff = (Number(p.pointsFor) || 0) - (Number(p.pointsAgainst) || 0);
-          const diffLabel = diff > 0 ? `+${diff}` : `${diff}`;
-          const medalClass =
-            idx === 0
-              ? 'bg-amber-400 text-[#0F2544]'
-              : idx === 1
-                ? 'bg-slate-300 text-[#0F2544]'
-                : idx === 2
-                  ? 'bg-orange-300 text-[#0F2544]'
-                  : 'bg-blue-50 text-[#0A6CFF] border border-blue-200';
-
-          return `
-            <div class="flex items-center justify-between gap-2 rounded-xl border border-blue-100 bg-[#F3F8FF]/70 px-3 py-2 text-xs">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-5 h-5 rounded-full font-extrabold flex items-center justify-center shrink-0 ${medalClass}">${idx + 1}</span>
-                <div class="min-w-0">
-                  <div class="font-bold text-[#0F2544] truncate">${escapeHtml(p.name)}</div>
-                  <div class="text-[10px] text-slate-500">${wins}W–${losses}L · ${winRate}% WR · ${diffLabel} pts</div>
-                </div>
-              </div>
-              <span class="px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[10px] font-extrabold text-[#0F2544] shrink-0">
-                ${wins} ${wins === 1 ? 'win' : 'wins'}
-              </span>
-            </div>
-          `;
-        })
-        .join('');
+      const ranked = getRankedPlayers();
+      document.getElementById('rankingsCountLabel').textContent = `${ranked.length} ranked`;
+      document.getElementById('rankingsList').innerHTML = ranked.length ? ranked.map((p, i) => `
+        <div class="flex items-center justify-between rounded-xl border border-blue-100 bg-[#F3F8FF]/70 px-3 py-2 text-xs">
+          <div class="font-bold text-[#0F2544]">${i + 1}. ${escapeHtml(p.name)}</div>
+          <div class="text-[11px] font-extrabold text-[#0A6CFF]">${p.wins || 0}W-${p.losses || 0}L</div>
+        </div>`).join('') : `<p class="text-xs text-slate-400 italic text-center py-3">No players to rank yet.</p>`;
     }
 
     function renderDirectory() {
       const state = getState();
-      const checkedInNames = new Set(
-        (state.players || []).map((p) => String(p.name || '').trim().toLowerCase())
-      );
+      const checkedIn = new Set(state.players.map((p) => p.name.trim().toLowerCase()));
       const query = (document.getElementById('directorySearchInput')?.value || '').trim().toLowerCase();
-      const list = document.getElementById('directoryList');
-      const filtered = directory.filter((m) => {
-        if (!query) return true;
-        return (
-          String(m.name || '').toLowerCase().includes(query) ||
-          String(m.duprId || '').toLowerCase().includes(query)
-        );
-      });
-
+      const filtered = directory.filter((m) => !query || m.name.toLowerCase().includes(query) || (m.duprId || '').toLowerCase().includes(query));
       document.getElementById('directoryCountLabel').textContent = `${directory.length} members`;
-
-      if (!filtered.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-2">No members found.</p>`;
-        return;
-      }
-
-      list.innerHTML = filtered
-        .map((m) => {
-          const isCheckedIn = checkedInNames.has(String(m.name || '').trim().toLowerCase());
-          return `
-            <div class="flex items-center justify-between gap-2 rounded-xl border ${
-              isCheckedIn ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-100 bg-white'
-            } px-3 py-1.5 text-xs">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-bold text-[#0F2544] truncate">${escapeHtml(m.name)}</span>
-                  ${
-                    isCheckedIn
-                      ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">Checked In</span>`
-                      : `<span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold shrink-0">Not in session</span>`
-                  }
-                </div>
-                <div class="text-[10px] text-slate-500">${Number(m.rating || 3.5).toFixed(1)} · ${m.wins || 0}W · ${m.gamesPlayed || 0}GP</div>
-              </div>
-              ${
-                isCheckedIn
-                  ? `<div class="flex items-center gap-1.5 shrink-0">
-                      <span class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">✓ Active</span>
-                      <button type="button" onclick="exitPlayerFromSession('${escapeHtml(m.name)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[11px] font-bold transition" title="Exit player from active session & queue">
-                        Exit
-                      </button>
-                    </div>`
-                  : `<button type="button" onclick="checkInDirectoryMember('${m.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-[#0A6CFF] text-[#0A6CFF] hover:text-white text-[11px] font-bold transition shrink-0">
-                      Check In
-                    </button>`
-              }
-            </div>
-          `;
-        })
-        .join('');
+      document.getElementById('directoryList').innerHTML = filtered.length ? filtered.map((m) => {
+        const isIn = checkedIn.has(m.name.trim().toLowerCase());
+        return `<div class="flex items-center justify-between rounded-xl border ${isIn ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-100 bg-white'} px-3 py-1.5 text-xs">
+          <div><div class="font-bold text-[#0F2544]">${escapeHtml(m.name)}</div><div class="text-[10px] text-slate-500">${Number(m.rating || 3.5).toFixed(1)} · ${m.wins || 0}W</div></div>
+          ${isIn ? `<span class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">✓ Active</span>` : `<button type="button" onclick="checkInDirectoryMember('${m.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0A6CFF] text-[11px] font-bold">Check In</button>`}
+        </div>`;
+      }).join('') : `<p class="text-xs text-slate-400 italic text-center py-2">No members found.</p>`;
     }
 
     function renderMatchHistory() {
       const state = getState();
-      const list = document.getElementById('matchHistoryList');
       document.getElementById('historyCountBadge').textContent = `${state.matchHistory.length} matches`;
-
-      if (!state.matchHistory.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">No matches recorded yet.</p>`;
-        return;
-      }
-
-      list.innerHTML = state.matchHistory
-        .map(
-          (m) => `
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-[#F8FAFC] px-3 py-2 text-xs">
-              <div>
-                <span class="font-extrabold text-[#0F2544]">${escapeHtml(m.courtName)}</span>
-                <span class="text-slate-400 mx-1">·</span>
-                <span class="font-semibold">${escapeHtml(m.team1Names.join(' & '))}</span>
-                <span class="font-extrabold text-[#0A6CFF] mx-1">${m.score1}–${m.score2}</span>
-                <span class="font-semibold">${escapeHtml(m.team2Names.join(' & '))}</span>
-              </div>
-              <div class="flex items-center gap-2 text-[11px] text-slate-500 font-semibold">
-                <span>Team ${m.winningTeam} Win · ${formatTimer(m.durationSec)} · ${escapeHtml(m.recordedAt)}</span>
-                <button type="button" onclick="openEditMatchScoreModal('${m.id}')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-blue-50 text-[#0A6CFF] border border-blue-200 font-bold transition">
-                  Edit
-                </button>
-              </div>
-            </div>
-          `
-        )
-        .join('');
-    }
-
-    function renderModeButtons() {
-      const casualBtn = document.getElementById('modeCasualBtn');
-      const duprBtn = document.getElementById('modeDuprBtn');
-      const isDupr = appState.activeMode === 'dupr_only';
-
-      casualBtn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-        !isDupr ? 'bg-white text-[#0F2544] shadow-xs' : 'text-blue-100 hover:text-white'
-      }`;
-      duprBtn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-        isDupr ? 'bg-white text-[#0F2544] shadow-xs' : 'text-blue-100 hover:text-white'
-      }`;
-      document.getElementById('rotationSelect').value = getState().rotation || 'stacking_no_repeat';
-      renderOpenPlayTabs();
+      document.getElementById('matchHistoryList').innerHTML = state.matchHistory.length ? state.matchHistory.map((m) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-[#F8FAFC] px-3 py-2 text-xs">
+          <div><span class="font-extrabold text-[#0F2544]">${escapeHtml(m.courtName)}</span> · ${escapeHtml(m.team1Names.join(' & '))} <span class="font-extrabold text-[#0A6CFF]">${m.score1}–${m.score2}</span> ${escapeHtml(m.team2Names.join(' & '))}</div>
+          <button type="button" onclick="openEditMatchScoreModal('${m.id}')" class="px-2 py-0.5 rounded-lg bg-white text-[#0A6CFF] border border-blue-200 font-bold">Edit</button>
+        </div>`).join('') : `<p class="text-xs text-slate-400 italic text-center py-4">No matches recorded yet.</p>`;
     }
 
     function renderOpenPlayTabs() {
@@ -2326,47 +1641,26 @@
       if (!container) return;
       ensureOpenPlaysInitialized();
       const activeId = getActiveOpenPlay().id;
+      container.innerHTML = appState.openPlays.map((op) => {
+        const isActive = op.id === activeId;
+        const mode = op.mode === 'dupr_only' ? 'dupr_only' : 'casual';
+        const count = (op[mode]?.players || []).length;
+        return `<div class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs shrink-0 ${isActive ? 'bg-white text-[#0F2544] font-extrabold' : 'bg-white/5 text-blue-100 font-semibold'}">
+          <button type="button" onclick="switchOpenPlay('${op.id}')" class="truncate max-w-[9rem]">${escapeHtml(op.title)} <span class="opacity-65 text-[10px]">(${count})</span></button>
+          ${appState.openPlays.length > 1 ? `<button type="button" onclick="closeOpenPlay('${op.id}')" class="ml-0.5 opacity-60 hover:text-rose-600 font-bold">✕</button>` : ''}
+        </div>`;
+      }).join('');
+    }
 
-      container.innerHTML = appState.openPlays
-        .map((op) => {
-          const isActive = op.id === activeId;
-          const mode = op.mode === 'dupr_only' ? 'dupr_only' : 'casual';
-          const modeState = mode === 'dupr_only' ? op.dupr_only : op.casual;
-          const playerCount = modeState?.players?.length || 0;
-          return `
-            <div class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition shrink-0 ${
-              isActive
-                ? 'bg-white text-[#0F2544] font-extrabold shadow-xs'
-                : 'bg-white/5 text-blue-100 hover:bg-white/15 font-semibold'
-            }">
-              <button type="button" onclick="switchOpenPlay('${op.id}')" class="truncate max-w-[9rem]">
-                ${escapeHtml(op.title)} <span class="opacity-65 text-[10px]">(${playerCount})</span>
-              </button>
-              <select
-                onchange="setOpenPlayMode('${op.id}', this.value)"
-                aria-label="Select mode for ${escapeHtml(op.title)}"
-                class="rounded px-1 py-0.5 text-[10px] font-extrabold cursor-pointer ${
-                  mode === 'dupr_only'
-                    ? 'bg-amber-100 text-amber-900'
-                    : 'bg-blue-100 text-[#0A6CFF]'
-                }"
-              >
-                <option value="casual" ${mode === 'casual' ? 'selected' : ''}>CASUAL</option>
-                <option value="dupr_only" ${mode === 'dupr_only' ? 'selected' : ''}>DUPR</option>
-              </select>
-              ${
-                appState.openPlays.length > 1
-                  ? `<button type="button" onclick="closeOpenPlay('${op.id}')" class="ml-0.5 opacity-60 hover:opacity-100 hover:text-rose-600 font-bold" title="Close tab">✕</button>`
-                  : ''
-              }
-            </div>
-          `;
-        })
-        .join('');
+    function renderSavedOpenPlayHistory() {
+      // Hook for future saved-sessions history widget
     }
 
     function render() {
-      renderModeButtons();
+      document.getElementById('modeCasualBtn').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${appState.activeMode !== 'dupr_only' ? 'bg-white text-[#0F2544] shadow-xs' : 'text-blue-100'}`;
+      document.getElementById('modeDuprBtn').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${appState.activeMode === 'dupr_only' ? 'bg-white text-[#0F2544] shadow-xs' : 'text-blue-100'}`;
+      document.getElementById('rotationSelect').value = getState().rotation || 'stacking_no_repeat';
+      renderOpenPlayTabs();
       renderCourts();
       renderQueue();
       renderRoster();
@@ -2378,416 +1672,210 @@
       setActiveTab(activeTab);
     }
 
-    // Global inline handlers
-    window.setCourtFilter = (filterId) => {
-      courtFilter = filterId || 'all';
-      renderCourts();
-    };
+    // Window handlers
+    window.setCourtFilter = (id) => { courtFilter = id || 'all'; renderCourts(); };
     window.assignPlayerToCourtSlot = assignPlayerToCourtSlot;
     window.toggleCourtPlay = toggleCourtPlay;
     window.recordCourtWin = recordCourtWin;
     window.openEditMatchScoreModal = openEditMatchScoreModal;
-    window.updateCourtScore = (courtId, teamNum, val) => {
-      const state = getState();
-      const court = state.courts.find((c) => c.id === courtId);
-      if (!court) return;
-      const clamped = Math.min(11, Math.max(0, Number(val) || 0));
-      if (teamNum === 1) court.score1 = clamped;
-      else court.score2 = clamped;
-      saveState();
-      renderCourts();
-    };
-
-    window.quickAssignQueuePlayer = (playerId, courtId) => {
-      if (!courtId) return;
-      const state = getState();
-      const court = state.courts.find((c) => c.id === courtId);
-      if (!court) return;
-      const slots = [
-        ['team1', 0],
-        ['team1', 1],
-        ['team2', 0],
-        ['team2', 1]
-      ];
-      const open = slots.find(([t, i]) => !court[t][i]);
-      if (!open) {
-        showToast(`${court.name} is already full.`, 'error');
-        return;
-      }
-      assignPlayerToCourtSlot(courtId, open[0], open[1], playerId);
-    };
-
-    window.removeCourt = (courtId) => {
-      const state = getState();
-      if (state.courts.length <= 1) {
-        showToast('At least 1 court is required.', 'error');
-        return;
-      }
-      state.courts = state.courts.filter((c) => c.id !== courtId);
-      syncQueueAndWaitOrder(state);
-      saveState();
-      render();
-    };
-
-    window.adjustGp = (playerId, delta) => {
-      const state = getState();
-      const p = getPlayer(playerId, state);
-      if (!p) return;
-      p.gamesPlayed = Math.max(0, (Number(p.gamesPlayed) || 0) + delta);
-      saveState();
-      renderRoster();
-      renderRankings();
-    };
-
-    window.removeSessionPlayer = (playerId) => {
-      const state = getState();
-      state.lockedPartners = (state.lockedPartners || []).filter((pair) => !pair.includes(playerId));
-      state.courts.forEach((c) => {
-        ['team1', 'team2'].forEach((t) => {
-          c[t] = c[t].map((id) => (id === playerId ? null : id));
-        });
-      });
-      state.players = state.players.filter((p) => p.id !== playerId);
-      syncQueueAndWaitOrder(state);
-      saveState();
-      render();
-    };
-
     window.unlockPartnerPair = unlockPartnerPair;
-    window.switchOpenPlay = switchOpenPlay;
-    window.setOpenPlayMode = setOpenPlayMode;
-    window.closeOpenPlay = closeOpenPlay;
-    window.exitPlayerFromSession = (playerName) => {
+    window.removeCourt = (id) => {
       const state = getState();
-      const targetKey = String(playerName || '').trim().toLowerCase();
-      const player = (state.players || []).find(
-        (p) => String(p.name || '').trim().toLowerCase() === targetKey
-      );
-      if (!player) return;
-
-      state.lockedPartners = (state.lockedPartners || []).filter((pair) => !pair.includes(player.id));
-      state.courts.forEach((c) => {
-        ['team1', 'team2'].forEach((t) => {
-          c[t] = c[t].map((id) => (id === player.id ? null : id));
-        });
-      });
-      state.players = state.players.filter((p) => p.id !== player.id);
-      syncQueueAndWaitOrder(state);
-      saveState();
-      render();
-      showToast(`${player.name} exited the session and queue.`);
+      if (state.courts.length <= 1) return showToast('At least 1 court is required.', 'error');
+      state.courts = state.courts.filter((c) => c.id !== id);
+      syncQueueAndWaitOrder(state); saveState(); render();
     };
-
+    window.adjustGp = (id, delta) => {
+      const p = getPlayer(id); if (!p) return;
+      p.gamesPlayed = Math.max(0, (Number(p.gamesPlayed) || 0) + delta);
+      saveState(); renderRoster(); renderRankings();
+    };
+    window.removeSessionPlayer = (id) => {
+      const state = getState();
+      state.lockedPartners = (state.lockedPartners || []).filter((pair) => !pair.includes(id));
+      state.courts.forEach((c) => ['team1', 'team2'].forEach((t) => { c[t] = c[t].map((x) => (x === id ? null : x)); }));
+      state.players = state.players.filter((p) => p.id !== id);
+      syncQueueAndWaitOrder(state); saveState(); render();
+    };
+    window.switchOpenPlay = (opId) => {
+      const target = appState.openPlays.find((op) => op.id === opId);
+      if (!target) return;
+      appState.activeOpenPlayId = target.id;
+      appState.activeMode = target.mode === 'dupr_only' ? 'dupr_only' : 'casual';
+      syncActiveOpenPlayToLegacyFields(); saveState(); render();
+    };
+    window.closeOpenPlay = async (opId) => {
+      if (appState.openPlays.length <= 1) return showToast('At least one Open Play tab must stay open.', 'error');
+      appState.openPlays = appState.openPlays.filter((op) => op.id !== opId);
+      if (appState.activeOpenPlayId === opId) appState.activeOpenPlayId = appState.openPlays[0].id;
+      syncActiveOpenPlayToLegacyFields();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (sb) {
+        const { error } = await sb.from('open_play_sessions').delete().eq('id', opId);
+        if (error) console.error('Failed to delete open play session:', error);
+      }
+      render();
+    };
     window.checkInDirectoryMember = (memberId) => {
-      const member = directory.find((m) => m.id === memberId);
-      if (!member) return;
+      const m = directory.find((x) => x.id === memberId);
+      if (!m) return;
       try {
-        addPlayerToSession(member.name, member.rating, member.duprId, member.email, appState.activeMode);
-        saveState();
-        render();
-        showToast(`${member.name} checked into session.`, 'success');
+        addPlayerToSession(m.name, m.rating, m.duprId, m.email, appState.activeMode);
+        saveState(); render(); showToast(`${m.name} checked into session.`, 'success');
       } catch (err) {
-        showToast(err.message || 'Duplicate player name is not allowed.', 'error');
+        showToast(err.message, 'error');
       }
     };
 
     // Event wiring
-    document.getElementById('modeCasualBtn').addEventListener('click', () => {
-      appState.activeMode = 'casual';
-      getActiveOpenPlay().mode = 'casual';
-      saveState();
-      render();
+    document.getElementById('modeCasualBtn').addEventListener('click', () => { appState.activeMode = 'casual'; getActiveOpenPlay().mode = 'casual'; saveState(); render(); });
+    document.getElementById('modeDuprBtn').addEventListener('click', () => { appState.activeMode = 'dupr_only'; getActiveOpenPlay().mode = 'dupr_only'; saveState(); render(); });
+    document.querySelectorAll('.workspace-tab').forEach((btn) => btn.addEventListener('click', () => setActiveTab(btn.dataset.tab)));
+    document.querySelectorAll('.mobile-nav-btn').forEach((btn) => btn.addEventListener('click', () => setActiveTab(btn.dataset.mobileTab)));
+
+    document.getElementById('newOpenPlayBtn').addEventListener('click', () => {
+      const mode = document.getElementById('newOpenPlayModeSelect').value === 'dupr_only' ? 'dupr_only' : 'casual';
+      const op = createOpenPlaySession(`Open Play ${appState.openPlays.length + 1} (${mode === 'dupr_only' ? 'DUPR' : 'Casual'})`, mode);
+      appState.openPlays.push(op);
+      appState.activeOpenPlayId = op.id;
+      appState.activeMode = mode;
+      syncActiveOpenPlayToLegacyFields(); saveState(); render();
     });
 
-    document.querySelectorAll('.workspace-tab').forEach((btn) => {
-      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    document.getElementById('renameOpenPlayBtn').addEventListener('click', () => {
+      const input = document.getElementById('renameOpenPlayInput');
+      input.value = getActiveOpenPlay().title || '';
+      document.getElementById('renameOpenPlayModal').classList.remove('hidden');
+      input.focus();
     });
-
-    document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setActiveTab(btn.dataset.mobileTab));
-    });
-
-    document.getElementById('newOpenPlayBtn')?.addEventListener('click', createNewOpenPlay);
-    document.getElementById('renameOpenPlayBtn')?.addEventListener('click', openRenameOpenPlayModal);
-
-    document.getElementById('closeRenameOpenPlayModalBtn').addEventListener('click', closeRenameOpenPlayModal);
-    document.getElementById('cancelRenameOpenPlayBtn').addEventListener('click', closeRenameOpenPlayModal);
+    document.getElementById('closeRenameOpenPlayModalBtn').addEventListener('click', () => document.getElementById('renameOpenPlayModal').classList.add('hidden'));
+    document.getElementById('cancelRenameOpenPlayBtn').addEventListener('click', () => document.getElementById('renameOpenPlayModal').classList.add('hidden'));
     document.getElementById('renameOpenPlayForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = document.getElementById('renameOpenPlayInput');
-      const trimmed = (input?.value || '').trim();
-      if (!trimmed) {
-        showToast('Open Play name cannot be empty.', 'error');
-        input?.focus();
-        return;
-      }
-      const op = getActiveOpenPlay();
-      op.title = trimmed;
-      closeRenameOpenPlayModal();
-      saveState();
-      renderOpenPlayTabs();
-      showToast(`Renamed tab to "${trimmed}".`, 'success');
+      const val = document.getElementById('renameOpenPlayInput').value.trim();
+      if (!val) return;
+      getActiveOpenPlay().title = val;
+      document.getElementById('renameOpenPlayModal').classList.add('hidden');
+      saveState(); renderOpenPlayTabs();
     });
 
-    document.getElementById('modeDuprBtn').addEventListener('click', () => {
-      appState.activeMode = 'dupr_only';
-      getActiveOpenPlay().mode = 'dupr_only';
-      saveState();
-      render();
-    });
-
-    document.getElementById('lockPartnersBtn').addEventListener('click', () => {
-      const a = document.getElementById('lockPartnerA').value;
-      const b = document.getElementById('lockPartnerB').value;
-      lockPartnerPair(a, b);
-    });
-
-    document.getElementById('rotationSelect').addEventListener('change', (e) => {
-      const state = getState();
-      state.rotation = e.target.value;
-      autoFillOpenCourts(state);
-      saveState();
-      render();
-    });
+    document.getElementById('lockPartnersBtn').addEventListener('click', () => lockPartnerPair(document.getElementById('lockPartnerA').value, document.getElementById('lockPartnerB').value));
+    document.getElementById('rotationSelect').addEventListener('change', (e) => { const s = getState(); s.rotation = e.target.value; autoFillOpenCourts(s); saveState(); render(); });
 
     document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const nameEl = document.getElementById('playerNameInput');
-      const ratingEl = document.getElementById('playerRatingInput');
-      const duprEl = document.getElementById('playerDuprIdInput');
-      const emailEl = document.getElementById('playerEmailInput');
-
-      if (!nameEl.value.trim()) {
-        showToast('Enter a player name first.', 'error');
-        nameEl.focus();
-        return;
-      }
-
+      if (!nameEl.value.trim()) return showToast('Enter a player name first.', 'error');
       try {
-        const added = addPlayerToSession(nameEl.value, ratingEl.value, duprEl.value, emailEl.value, appState.activeMode);
+        const added = addPlayerToSession(nameEl.value, document.getElementById('playerRatingInput').value, document.getElementById('playerDuprIdInput').value, document.getElementById('playerEmailInput').value, appState.activeMode);
         if (!added) return;
-        nameEl.value = '';
-        duprEl.value = '';
-        emailEl.value = '';
-        saveState();
-        render();
-        showToast(`Added ${added.name} to session.`, 'success');
+        nameEl.value = ''; document.getElementById('playerDuprIdInput').value = ''; document.getElementById('playerEmailInput').value = '';
+        saveState(); render(); showToast(`Added ${added.name} to session.`, 'success');
       } catch (err) {
-        showToast(err.message || 'Duplicate player name is not allowed.', 'error');
+        showToast(err.message, 'error');
       }
     });
 
     document.getElementById('addCourtBtn').addEventListener('click', () => {
-      const state = getState();
-      const nextNum = state.courts.length + 1;
-      state.courts.push({
-        id: 'c_' + Date.now().toString(36),
-        name: `Court ${nextNum}`,
-        team1: [null, null],
-        team2: [null, null],
-        score1: 11,
-        score2: 7,
-        running: false,
-        elapsedSec: 0,
-        startedAt: null
-      });
-      autoFillOpenCourts(state);
-      saveState();
-      render();
+      const s = getState();
+      s.courts.push({ id: 'c_' + Date.now().toString(36), name: `Court ${s.courts.length + 1}`, team1: [null, null], team2: [null, null], score1: 11, score2: 7, running: false, elapsedSec: 0, startedAt: null });
+      autoFillOpenCourts(s); saveState(); render();
     });
 
-    document.getElementById('autoFillBtn').addEventListener('click', () => {
-      const state = getState();
-      autoFillOpenCourts(state);
-      saveState();
-      render();
-      showToast('Open courts filled using stacking rotation.');
-    });
-
+    document.getElementById('autoFillBtn').addEventListener('click', () => { const s = getState(); autoFillOpenCourts(s); saveState(); render(); });
     document.getElementById('rotatePoolBtn').addEventListener('click', () => {
-      const state = getState();
-      state.courts.forEach((c) => {
-        if (c.running) return;
-        const ids = [...c.team1, ...c.team2].filter(Boolean);
-        c.team1 = [null, null];
-        c.team2 = [null, null];
-        state.queue.push(...ids);
-      });
-      autoFillOpenCourts(state);
-      saveState();
-      render();
-      showToast('Rotated idle courts with fresh players.');
+      const s = getState();
+      s.courts.forEach((c) => { if (c.running) return; s.queue.push(...c.team1.filter(Boolean), ...c.team2.filter(Boolean)); c.team1 = [null, null]; c.team2 = [null, null]; });
+      autoFillOpenCourts(s); saveState(); render();
     });
 
-    // Bulk Popover (click-only)
     const bulkPopover = document.getElementById('bulkPopover');
-    document.getElementById('bulkToggleBtn').addEventListener('click', () => {
-      document.getElementById('bulkTargetMode').value = appState.activeMode;
-      bulkPopover.classList.toggle('hidden');
-    });
+    document.getElementById('bulkToggleBtn').addEventListener('click', () => { document.getElementById('bulkTargetMode').value = appState.activeMode; bulkPopover.classList.toggle('hidden'); });
     document.getElementById('bulkCloseBtn').addEventListener('click', () => bulkPopover.classList.add('hidden'));
-    document.getElementById('bulkSampleBtn').addEventListener('click', () => {
-      document.getElementById('bulkTextarea').value =
-        'Sam, 4.0\nSara, 3.8\nAlexia, 3.5\nArabelle, 3.6\nJessy, 3.2\nMafe, 3.4';
-    });
+    document.getElementById('bulkSampleBtn').addEventListener('click', () => { document.getElementById('bulkTextarea').value = 'Sam, 4.0\nSara, 3.8\nAlexia, 3.5\nArabelle, 3.6\nJessy, 3.2\nMafe, 3.4'; });
     document.getElementById('bulkImportBtn').addEventListener('click', () => {
       const targetMode = document.getElementById('bulkTargetMode').value;
       const entries = parseBulkParticipants(document.getElementById('bulkTextarea').value);
-      if (!entries.length) {
-        showToast('No valid players found in bulk input.', 'error');
-        return;
-      }
-      let addedCount = 0;
-      const skippedNames = [];
-      const seenInBatch = new Set();
-
+      if (!entries.length) return showToast('No valid players found.', 'error');
+      let added = 0;
       entries.forEach((item) => {
-        const key = String(item.name || '').trim().toLowerCase();
-        if (!key) return;
-        if (seenInBatch.has(key)) {
-          skippedNames.push(item.name);
-          return;
+        if (!directory.some((m) => m.name.trim().toLowerCase() === item.name.trim().toLowerCase())) {
+          directory.push({ id: 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5), name: item.name, rating: item.rating, duprId: targetMode === 'dupr_only' ? item.duprId : '', email: targetMode === 'dupr_only' ? item.email : '', mode: targetMode, gamesPlayed: 0, wins: 0 });
+          added += 1;
         }
-        seenInBatch.add(key);
-
-        const existingDir = directory.find(
-          (m) => String(m.name || '').trim().toLowerCase() === key
-        );
-        if (existingDir) {
-          existingDir.rating = item.rating;
-          if (targetMode === 'dupr_only') {
-            if (item.duprId) existingDir.duprId = item.duprId;
-            if (item.email) existingDir.email = item.email;
-          }
-          existingDir.mode = targetMode;
-          skippedNames.push(item.name);
-          return;
-        }
-
-        directory.push({
-          id: 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-          name: item.name,
-          rating: item.rating,
-          duprId: targetMode === 'dupr_only' ? item.duprId || '' : '',
-          email: targetMode === 'dupr_only' ? item.email || '' : '',
-          mode: targetMode,
-          gamesPlayed: 0,
-          wins: 0
-        });
-        addedCount += 1;
       });
-
-      document.getElementById('bulkTextarea').value = '';
-      bulkPopover.classList.add('hidden');
-      saveState();
-      render();
-
-      if (skippedNames.length && addedCount === 0) {
-        showToast(`Already in Check-In (skipped): ${skippedNames.join(', ')}`, 'error');
-      } else if (skippedNames.length) {
-        showToast(`Added ${addedCount} to Check-In; skipped duplicates: ${skippedNames.join(', ')}`, 'info');
-      } else {
-        showToast(`Added ${addedCount} players to Check-In. Tap Check In to play.`, 'success');
-      }
+      document.getElementById('bulkTextarea').value = ''; bulkPopover.classList.add('hidden');
+      saveState(); render(); showToast(`Added ${added} players to Check-In.`, 'success');
     });
 
-    document.getElementById('toggleCompactBtn').addEventListener('click', () => {
-      appState.compact = !appState.compact;
-      document.body.classList.toggle('text-[13px]', appState.compact);
-      saveState();
-    });
-
+    document.getElementById('toggleCompactBtn').addEventListener('click', () => { appState.compact = !appState.compact; document.body.classList.toggle('text-[13px]', appState.compact); saveState(); });
     document.getElementById('directorySearchInput').addEventListener('input', renderDirectory);
-
-    document.getElementById('saveMatchHistoryBtn').addEventListener('click', () => {
-      const note = buildSessionNoteText();
-      downloadTextFile(`dipolog-pbc-matches-${Date.now()}.txt`, note);
-      showToast('Saved match history note (.txt).', 'success');
-    });
-
-    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
-      const state = getState();
-      state.matchHistory = [];
-      saveState();
+    document.getElementById('saveMatchHistoryBtn').addEventListener('click', () => downloadTextFile(`dipolog-pbc-matches-${Date.now()}.txt`, buildSessionNoteText()));
+    document.getElementById('clearHistoryBtn').addEventListener('click', async () => {
+      const op = getActiveOpenPlay();
+      const mode = appState.activeMode;
+      op[mode].matchHistory = [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (sb) {
+        const { error } = await sb.from('match_records').delete().eq('open_play_id', op.id).eq('mode', mode);
+        if (error) console.error('Failed to clear match_records:', error);
+      }
       renderMatchHistory();
-      showToast('Match log cleared.');
     });
 
     document.getElementById('exportDuprCsvBtn').addEventListener('click', () => {
-      const state = getState();
-      const rows = [
-        ['eventName', 'courtName', 'team1Player1', 'team1Player2', 'team2Player1', 'team2Player2', 'team1Score', 'team2Score', 'recordedAt']
-      ];
-      state.matchHistory.forEach((m) => {
-        rows.push([
-          'Dipolog PBC Session',
-          m.courtName,
-          m.team1Names[0] || '',
-          m.team1Names[1] || '',
-          m.team2Names[0] || '',
-          m.team2Names[1] || '',
-          m.score1,
-          m.score2,
-          m.recordedAt
-        ]);
-      });
-      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadTextFile(`dipolog-pbc-dupr-export-${Date.now()}.csv`, csv, 'text/csv;charset=utf-8');
-      showToast('Exported DUPR CSV.', 'success');
+      const s = getState();
+      const rows = [['eventName', 'courtName', 'team1Player1', 'team1Player2', 'team2Player1', 'team2Player2', 'team1Score', 'team2Score', 'recordedAt']];
+      s.matchHistory.forEach((m) => rows.push(['Dipolog PBC Session', m.courtName, m.team1Names[0] || '', m.team1Names[1] || '', m.team2Names[0] || '', m.team2Names[1] || '', m.score1, m.score2, m.recordedAt]));
+      downloadTextFile(`dipolog-pbc-dupr-export-${Date.now()}.csv`, rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv;charset=utf-8');
     });
 
-    // End Session Modal
     const endModal = document.getElementById('endSessionModal');
-    document.getElementById('endSessionBtn').addEventListener('click', openEndSessionFlow);
-    document.getElementById('closeTopThreeModalBtn').addEventListener('click', () => {
-      document.getElementById('topThreePodiumModal')?.classList.add('hidden');
+    document.getElementById('endSessionBtn').addEventListener('click', () => {
+      const ranked = getRankedPlayers();
+      const op = getActiveOpenPlay();
+      document.getElementById('podiumSessionTitle').textContent = `Top 3 — ${op.title}`;
+      const slots = [
+        { rank: 2, p: ranked[1], cls: 'h-24 bg-slate-200 text-[#0F2544] order-1' },
+        { rank: 1, p: ranked[0], cls: 'h-36 bg-amber-400 text-[#0F2544] order-2' },
+        { rank: 3, p: ranked[2], cls: 'h-20 bg-blue-300 text-[#0F2544] order-3' }
+      ];
+      document.getElementById('topThreePodiumGrid').innerHTML = slots.map((s) => `<div class="flex flex-col items-center ${s.cls.split(' ').pop()}"><div class="text-xs font-extrabold text-white mb-1 truncate max-w-full">${s.p ? escapeHtml(s.p.name) : '—'}</div><div class="w-full rounded-t-2xl flex items-center justify-center font-black text-2xl ${s.cls}">${s.rank}</div></div>`).join('');
+      document.getElementById('topThreePodiumModal').classList.remove('hidden');
     });
-    document.getElementById('backToSessionBtn').addEventListener('click', () => {
-      document.getElementById('topThreePodiumModal')?.classList.add('hidden');
+    document.getElementById('closeTopThreeModalBtn').addEventListener('click', () => document.getElementById('topThreePodiumModal').classList.add('hidden'));
+    document.getElementById('backToSessionBtn').addEventListener('click', () => document.getElementById('topThreePodiumModal').classList.add('hidden'));
+    document.getElementById('proceedToEndSessionModalBtn').addEventListener('click', () => {
+      document.getElementById('topThreePodiumModal').classList.add('hidden');
+      document.getElementById('endSessionPreview').value = buildSessionNoteText();
+      endModal.classList.remove('hidden');
     });
-    document.getElementById('proceedToEndSessionModalBtn').addEventListener('click', openEndSessionExportModal);
     document.getElementById('closeEndSessionModalBtn').addEventListener('click', () => endModal.classList.add('hidden'));
-    document.getElementById('copyNoteBtn').addEventListener('click', () => {
-      const ta = document.getElementById('endSessionPreview');
-      ta.select();
-      document.execCommand('copy');
-      showToast('Session note copied to clipboard.', 'success');
-    });
-    document.getElementById('downloadNoteBtn').addEventListener('click', () => {
-      downloadTextFile(`dipolog-pbc-session-${Date.now()}.txt`, buildSessionNoteText());
-      showToast('Downloaded .TXT session note.', 'success');
-    });
-    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-      downloadTextFile(`dipolog-pbc-backup-${Date.now()}.json`, JSON.stringify(getState(), null, 2), 'application/json');
-      showToast('Downloaded .JSON backup.', 'success');
-    });
-    document.getElementById('confirmClearSessionBtn').addEventListener('click', () => {
+    document.getElementById('copyNoteBtn').addEventListener('click', () => { const ta = document.getElementById('endSessionPreview'); ta.select(); document.execCommand('copy'); showToast('Copied.', 'success'); });
+    document.getElementById('downloadNoteBtn').addEventListener('click', () => downloadTextFile(`dipolog-pbc-session-${Date.now()}.txt`, buildSessionNoteText()));
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => downloadTextFile(`dipolog-pbc-backup-${Date.now()}.json`, JSON.stringify(getState(), null, 2), 'application/json'));
+    document.getElementById('confirmClearSessionBtn').addEventListener('click', async () => {
       const mode = appState.activeMode;
       const op = getActiveOpenPlay();
       op[mode] = createEmptyModeState(mode);
       syncActiveOpenPlayToLegacyFields();
       endModal.classList.add('hidden');
-      saveState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (sb) {
+        await sb.from('match_records').delete().eq('open_play_id', op.id).eq('mode', mode);
+        await syncToSupabase();
+      }
       render();
-      showToast(`Active session cleared for "${op.title}".`);
     });
 
-    // Post-Match Score Modal wiring
     document.getElementById('postMatchScore1Select').addEventListener('change', () => {
       if (!pendingMatchResult || !pendingMatchResult.matchId) return;
-    function render() {
-      renderModeButtons();
-      renderCourts();
-      renderQueue();
-      renderRoster();
-      renderLockedPartners();
-      renderRankings();
-      renderDirectory();
-      renderMatchHistory();
-      setActiveTab(activeTab);
-    }
-
-    // Global inline handlers
+      const s1 = Number(document.getElementById('postMatchScore1Select').value) || 0;
+      const s2 = Number(document.getElementById('postMatchScore2Select').value) || 0;
+      if (s1 !== s2) {
+        pendingMatchResult.winningTeam = s1 > s2 ? 1 : 2;
+        openPostMatchScoreModal({ ...pendingMatchResult, score1: s1, score2: s2 });
+      }
     });
     document.getElementById('postMatchScore2Select').addEventListener('change', () => {
       if (!pendingMatchResult || !pendingMatchResult.matchId) return;
@@ -2795,36 +1883,35 @@
       const s2 = Number(document.getElementById('postMatchScore2Select').value) || 0;
       if (s1 !== s2) {
         pendingMatchResult.winningTeam = s2 > s1 ? 2 : 1;
-        openPostMatchScoreModal({
-          ...pendingMatchResult,
-          score1: s1,
-          score2: s2
-        });
+        openPostMatchScoreModal({ ...pendingMatchResult, score1: s1, score2: s2 });
       }
     });
     document.getElementById('closePostMatchModalBtn').addEventListener('click', closePostMatchScoreModal);
     document.getElementById('cancelPostMatchBtn').addEventListener('click', closePostMatchScoreModal);
     document.getElementById('confirmPostMatchBtn').addEventListener('click', commitPendingMatchScore);
+    document.getElementById('toastCloseBtn').addEventListener('click', () => document.getElementById('toastBanner').classList.add('hidden'));
 
-    document.getElementById('toastCloseBtn').addEventListener('click', () => {
-      document.getElementById('toastBanner').classList.add('hidden');
-    });
-
-    // Live timer tick
     setInterval(() => {
       const state = getState();
       state.courts.forEach((court) => {
         if (!court.running || !court.startedAt) return;
         const el = document.querySelector(`[data-court-timer="${court.id}"]`);
-        if (el) {
-          const liveSec = court.elapsedSec + Math.floor((Date.now() - court.startedAt) / 1000);
-          el.textContent = formatTimer(liveSec);
-        }
+        if (el) el.textContent = formatTimer(court.elapsedSec + Math.floor((Date.now() - court.startedAt) / 1000));
       });
     }, 1000);
 
     loadState();
     render();
+    subscribeRealtime();
+    loadFromSupabase()
+      .then(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(DIRECTORY_KEY, JSON.stringify(directory));
+        render();
+      })
+      .catch((err) => {
+        console.warn('Initial Supabase load skipped:', err);
+      });
   </script>
 </body>
 </html>
